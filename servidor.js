@@ -200,7 +200,8 @@ let ultimoMp3 = Date.now();
 function difundir(trozo) {
   ultimoMp3 = Date.now();
   rafaga.push(trozo); rafagaBytes += trozo.length;
-  while (rafagaBytes - rafaga[0].length > MP3_SEG * 4) rafagaBytes -= rafaga.shift().length;
+  // Cada oyente empieza con 16 s de reserva: aguanta tirones de internet y túneles que entregan el audio en bloques.
+  while (rafagaBytes - rafaga[0].length > MP3_SEG * 16) rafagaBytes -= rafaga.shift().length;
   for (const res of oyentes) {
     if (res.writableLength > MP3_SEG * 60) { res.destroy(); continue; } // conexión muerta o demasiado lenta
     res.write(trozo);

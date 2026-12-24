@@ -170,7 +170,9 @@ h1 { font-size:clamp(3.2rem,16vw,9rem); line-height:.8; }
 <script src="config.js"></script>
 <script>
 const $ = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
-const BASE = String(window.RADIO?.direccion || '').trim().replace(/\/+$/, '');
+// En el PC de la radio y en su red, el sonido se toma directo de ella; desde fuera, de su dirección pública.
+const EN_CASA = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+const BASE = EN_CASA ? '' : String(window.RADIO?.direccion || '').trim().replace(/\/+$/, '');
 const raiz = document.documentElement;
 // Dónde acompaña la radio: una foto y su sitio
 const LUGARES = [['tarde', 'Antes del concierto'], ['madrugada', 'En la carretera'], ['amanecer', 'Con el primer café'], ['manana', 'En el taller'], ['sobremesa', 'En el bar de siempre'], ['noche', 'De vuelta en casa']];
@@ -354,6 +356,7 @@ function pintarApagada() {
   decir('La radio está apagada ahora. Volverá a sonar aquí en cuanto se encienda.');
 }
 async function actualizar() {
+  if (!BASE && location.hostname.endsWith('.github.io')) return pintarApagada(); // aún sin dirección del PC
   const c = new AbortController(), limite = setTimeout(() => c.abort(), 8000);
   try {
     const r = await fetch(BASE + '/api/estado', { signal: c.signal }); if (!r.ok) throw 0;
