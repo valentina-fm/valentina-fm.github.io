@@ -403,6 +403,7 @@ const CIELO = {
   95: ['tormenta', 'Tormenta eléctrica'], 96: ['granizo', 'Tormenta con granizo'], 99: ['granizo', 'Tormenta con granizo'],
 };
 let clima = null;
+let climaFallos = 0;
 let voz = null; // { audio, pos, nivel }
 let ultimoAviso = 0;
 
@@ -412,10 +413,10 @@ async function leerClima() {
     const r = await fetch(CLIMA_URL, { signal: AbortSignal.timeout(15000) });
     const c = (await r.json()).current;
     if (!Number.isFinite(c?.temperature_2m) || !CIELO[c.weather_code]) throw new Error('respuesta sin datos');
-    clima = { temp: Math.round(c.temperature_2m) + 0, cielo: CIELO[c.weather_code], viento: c.wind_speed_10m >= 40, leido: Date.now() };
+    clima = { temp: Math.round(c.temperature_2m) + 0, cielo: CIELO[c.weather_code], viento: c.wind_speed_10m >= 40, leido: Date.now() }; climaFallos = 0;
   } catch (e) {
-    if (!clima || Date.now() - clima.leido > 3600000) log('No se pudo leer el clima:', e.message);
-    espera = 2 * 60000;
+    if (climaFallos++ === 0) log('No se pudo leer el clima:', e.message);
+    espera = climaActual() ? 2 * 60000 : 20000;
   }
   setTimeout(leerClima, espera).unref();
 }
