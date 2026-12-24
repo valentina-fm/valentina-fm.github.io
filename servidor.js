@@ -681,11 +681,12 @@ function abrirVlc() {
   vlc = p;
   const abierto = Date.now();
   p.on('error', (e) => { log('VLC:', e.message); if (vlc === p) vlc = null; });
-  p.on('exit', (codigo) => {
+  p.on('exit', (codigo, senal) => {
     if (vlc !== p) return;
     vlc = null;
-    if (apagando || !codigo) return; // lo cerró la persona: la radio queda en silencio hasta que lo abra otra vez
-    log('VLC se cerró de golpe; lo abro otra vez.');
+    if (apagando) return;
+    if (!codigo && !senal) return log('Cerraron VLC. La radio queda en silencio hasta que lo abran otra vez.');
+    log(`VLC se cerró de golpe (${senal || codigo}); lo abro otra vez.`);
     setTimeout(abrirVlc, Date.now() - abierto > 60000 ? 2000 : 15000);
   });
 }
