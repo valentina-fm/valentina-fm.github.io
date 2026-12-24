@@ -1,0 +1,6 @@
+# Lo propio de cada PC no se sube a GitHub
+/audios/*
+!/audios/demo/
+/radio.json*
+/radio.log*
+/ffmpeg/

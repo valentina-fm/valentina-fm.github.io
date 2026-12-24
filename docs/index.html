@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es" class="cargando">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valentina FM</title>
+<meta name="description" content="Valentina FM, música y compañía en directo por internet, a toda hora.">
+<meta name="theme-color" content="#1C594C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Valentina FM">
+<meta property="og:description" content="Música y compañía a toda hora, en directo.">
+<meta property="og:image" content="https://valentina-fm.github.io/medios/cartel.jpg">
+<meta property="og:url" content="https://valentina-fm.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,400..900&display=swap">
+<style>
+/* Equipo de sonido clásico: verde de carreras, aluminio y la luz ámbar del dial */
+:root { --verde:#0E3A32; --noche:#07211D; --aluminio:#C7CDC9; --placa:#E6EAE7; --ambar:#F0A636; --senal:#D23B2A;
+  --fondo:#1C594C; --tinta:#fff; --margen:clamp(1.25rem,4.5vw,4.5rem); --alto:100vh; --muelle:8.5rem; --muelle-min:5.25rem; }
+@supports (height:100svh) { :root { --alto:100svh; } }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { background:var(--fondo); color:var(--tinta); font:450 1.0625rem/1.5 Saira,"Arial Narrow",Arial,sans-serif; overflow-x:clip; }
+button, a { font:inherit; color:inherit; }
+button { cursor:pointer; }
+:focus-visible { outline:3px solid currentColor; outline-offset:4px; }
+.titular { font-weight:800; font-stretch:72%; letter-spacing:-.015em; line-height:.92; text-wrap:balance; overflow-wrap:break-word; }
+
+.cabecera { position:absolute; inset:0 0 auto; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:clamp(1.1rem,3vh,2rem) var(--margen); }
+.marca { display:block; width:2.6rem; height:2.6rem; }
+.cabecera a { font-weight:700; text-underline-offset:.3em; text-decoration-thickness:2px; padding:.5rem 0; }
+
+/* Escena 1: el sintonizador. Medidas en em: 40 de ancho, 13 de alto, 14 de fondo */
+#escena { position:relative; height:calc(var(--alto)*2.7); }
+.cuadro { position:sticky; top:0; height:var(--alto); overflow:hidden; }
+.inicio { position:absolute; z-index:2; inset:clamp(4.6rem,11.5vh,6.5rem) var(--margen) auto; }
+h1 { font-size:clamp(3.2rem,16vw,9rem); line-height:.8; }
+.lema { font-size:clamp(1.125rem,1.7vw,1.5rem); line-height:1.35; margin-top:1.1rem; max-width:30ch; text-wrap:balance; }
+
+.lente { position:absolute; inset:0 0 var(--muelle-min); display:grid; place-items:center; perspective:1500px; pointer-events:none; }
+.radio { position:relative; width:40em; height:13em; font-size:clamp(9px,min(1.62vw,2.55vh),30px); transform-style:preserve-3d; transform:rotateX(9deg) rotateY(-26deg); }
+.radio div, .radio svg { position:absolute; }
+.capa { inset:0; transform-style:preserve-3d; } .lamina { inset:0; } .capa svg { inset:0; width:100%; height:100%; display:block; overflow:visible; }
+.chapa { background:#24312F; } .chapa.i,.chapa.d { width:14em; height:100%; left:13em; } .chapa.i { transform:translateZ(7em) rotateY(-90deg) translateZ(20em); } .chapa.d { background:#1A2523; transform:translateZ(7em) rotateY(90deg) translateZ(20em); }
+.chapa.s,.chapa.b { height:14em; width:100%; top:-.5em; } .chapa.s { transform:translateZ(7em) rotateX(90deg) translateZ(6.5em); background:repeating-linear-gradient(90deg,#101A18 0 .35em,transparent .35em 1.1em) 50% 45%/26em 6em no-repeat,#34433F; } .chapa.b { transform:translateZ(7em) rotateX(-90deg) translateZ(6.5em); background:#0D1615; }
+.mando { border-radius:50%; background:#7F8986; } .mando.fin { background:conic-gradient(from 20deg,#F4F6F5,#A9B2AE 12%,#EDF0EE 25%,#9DA7A3 38%,#F4F6F5 50%,#A9B2AE 62%,#EDF0EE 75%,#9DA7A3 88%,#F4F6F5); box-shadow:inset 0 0 0 .12em #8A9490; }
+.mando.fin::after { content:""; position:absolute; left:calc(50% - .09em); top:8%; width:.18em; height:26%; background:#07211D; }
+.mando.fin { rotate:var(--giro,0deg); }
+.cristal { left:2em; top:1.6em; width:25.8em; height:4.4em; background:#0A1B19; transition:background-color .6s; }
+.suena .cristal { background:#F0A636; }
+.cristal svg { color:#D9942E; transition:color .6s; } .suena .cristal svg { color:#2A1A02; }
+.cristal .recorrido { left:.8em; right:.8em; top:0; bottom:0; }
+.cristal .aguja { left:52%; top:.2em; bottom:.2em; width:.2em; margin-left:-.1em; background:var(--senal); }
+.vu { top:7.2em; width:6.4em; height:4.2em; background:#27312C; overflow:hidden; transition:background-color .6s; } .suena .vu { background:#F6D592; }
+.vu svg { color:#8C7B52; } .suena .vu svg { color:#2A1A02; }
+.vu .pluma { left:calc(50% - .06em); bottom:-1em; width:.12em; height:4.5em; background:var(--senal); transform-origin:50% 100%; transform:rotate(-46deg); }
+.sombra { left:-3em; right:-3em; height:20em; top:3.4em; transform:rotateX(90deg) translateZ(-6.7em); background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent); }
+
+/* Escena 2: el día en fotos. Se avanza hacia dentro, una hora detrás de otra */
+#dia { position:relative; background:var(--noche); color:#fff; }
+#dia .cuadro { perspective:1100px; }
+#tunel { position:absolute; inset:0 0 var(--muelle-min); transform-style:preserve-3d; }
+.vista { position:absolute; left:50%; top:50%; width:min(80vw,132vh); height:min(45vw,74vh); margin:calc(min(45vw,74vh)/-2) 0 0 calc(min(80vw,132vh)/-2); transform-style:preserve-3d; visibility:hidden; }
+.vista img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#12302A; }
+.vista .pie { position:absolute; left:clamp(-3.5rem,-3vw,0rem); bottom:-1.25rem; max-width:92%; transform:translateZ(90px); }
+.vista h2 { display:inline; -webkit-box-decoration-break:clone; box-decoration-break:clone; background:var(--placa); color:var(--noche); font-size:clamp(2.5rem,7.2vw,6.5rem); line-height:1.4; padding:0 .16em; }
+
+/* Video del estudio y cierre */
+#compartir { border:0; border-radius:.25rem; background:var(--verde); color:#fff; font-weight:700; padding:.9rem 1.4rem; }
+
+/* Video del estudio: llega inclinado y se endereza al bajar */
+#ambiente { position:relative; height:calc(var(--alto)*1.9); background:var(--noche); color:#fff; }
+#ambiente .cuadro { display:grid; place-items:center; perspective:1200px; }
+#pantalla { position:relative; width:100%; height:100%; overflow:hidden; transform-origin:50% 100%; }
+#pantalla video { width:100%; height:100%; object-fit:cover; display:block; }
+#pantalla::after { content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(7,33,29,.88),rgba(7,33,29,0) 62%); }
+#pantalla h2 { position:absolute; z-index:1; left:var(--margen); right:var(--margen); bottom:clamp(7rem,17vh,9rem); font-size:clamp(3rem,9.5vw,8.5rem); max-width:11ch; }
+.quieto #ambiente { height:var(--alto); }
+
+/* Cierre: compartir */
+#cierre { padding:clamp(4rem,12vh,7rem) var(--margen) 9rem; background:var(--aluminio); color:var(--noche); display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:2.5rem clamp(1.5rem,5vw,5rem); align-items:center; }
+#cierre h2 { font-size:clamp(2.8rem,7vw,6.25rem); }
+.acciones { display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.75rem; margin-top:2rem; }
+.acciones a { font-weight:700; text-underline-offset:.3em; text-decoration-thickness:2px; }
+#cierre img { display:block; width:100%; height:auto; }
+@media (max-width:52rem) { #cierre { grid-template-columns:1fr; } }
+
+/* Reproductor: siempre en el mismo sitio, separado del resto de la página */
+#reproductor { position:fixed; z-index:10; inset:auto 0 0; min-height:var(--muelle); padding:.9rem var(--margen) max(.9rem,env(safe-area-inset-bottom)); display:grid; grid-template-columns:auto minmax(12rem,20rem) minmax(0,1fr) auto; align-items:center; gap:.5rem clamp(1rem,2.5vw,2.5rem);
+  background:var(--placa); color:var(--noche); box-shadow:0 -5px 0 var(--ambar); transition:min-height .35s,padding .35s; }
+.tocar { flex:none; display:grid; place-items:center; width:5.5rem; height:5.5rem; border:0; border-radius:50%; background:var(--ambar); color:var(--noche); transition:width .35s,height .35s,background-color .2s,transform .15s; }
+.tocar:hover { background:#FFBC55; } .tocar:active { transform:scale(.95); } .tocar:focus-visible { outline-color:var(--noche); }
+.tocar svg { width:44%; height:44%; grid-area:1/1; fill:currentColor; transition:opacity .2s,transform .2s; }
+.tocar .pausa, .tocar[aria-pressed=true] .play { opacity:0; transform:scale(.6); } .tocar[aria-pressed=true] .pausa { opacity:1; transform:none; }
+.pista { min-width:0; } .pista p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.titulo { font-size:1.5rem; line-height:1.25; font-weight:750; }
+.estado { display:flex; align-items:center; gap:.5rem; color:#35564E; font-size:.9375rem; }
+.al-aire .estado::before { content:""; flex:none; width:.6rem; height:.6rem; border-radius:50%; background:var(--senal); }
+#luces { display:flex; gap:3px; height:2.25rem; } #luces i { flex:1; background:var(--aluminio); transition:background-color .12s; } #luces i.on { background:var(--ambar); } #luces i.on:nth-last-child(-n+5) { background:var(--senal); }
+.buscando .aguja { animation:buscar 1.1s cubic-bezier(.45,0,.55,1) infinite alternate; }
+@keyframes buscar { from { left:3%; } to { left:97%; } }
+.volumen { display:flex; align-items:center; gap:.6rem; } .volumen svg { width:1.4rem; height:1.4rem; fill:currentColor; } .volumen input { width:7rem; accent-color:var(--verde); }
+.compacto { --muelle:var(--muelle-min); } #reproductor.compacto { padding-block:.5rem max(.5rem,env(safe-area-inset-bottom)); }
+.compacto .tocar { width:4rem; height:4rem; } .compacto .titulo { font-size:1.25rem; } .compacto #luces { height:1.5rem; }
+@media (pointer:coarse),(max-width:64rem) { .volumen { display:none; } #reproductor { grid-template-columns:auto minmax(12rem,18rem) minmax(0,1fr); } }
+
+@media (max-width:52rem) and (min-height:31.01rem) {
+  :root { --margen:clamp(1.5rem,6.5vw,3.5rem); --muelle:7.5rem; --muelle-min:5.25rem; }
+  .lema { font-size:1.25rem; margin-top:1.25rem; }
+  .radio { font-size:clamp(10px,min(3.5vw,2.6vh),24px); }
+  .vista { width:100vw; height:68vh; margin:-38vh 0 0 -50vw; } .vista .pie { left:var(--margen); max-width:calc(100% - 2*var(--margen)); bottom:-1.6rem; } .vista h2 { font-size:clamp(2.6rem,12.5vw,5.5rem); }
+  #reproductor { grid-template-columns:auto minmax(0,1fr); }
+  .tocar { width:4.75rem; height:4.75rem; } .compacto .tocar { width:3.75rem; height:3.75rem; }
+  #luces { display:none; } .titulo { font-size:1.375rem; }
+}
+/* Celular acostado: el reproductor se queda en una sola fila baja */
+@media (max-height:31rem) {
+  :root { --muelle:4.75rem; --muelle-min:4.75rem; }
+  .cabecera { padding-block:.6rem; } .inicio { top:3.6rem; right:52%; } .lema { font-size:1rem; margin-top:.7rem; }
+  #reproductor, #reproductor.compacto { padding-block:.35rem max(.35rem,env(safe-area-inset-bottom)); }
+  .tocar, .compacto .tocar { width:3.6rem; height:3.6rem; } .titulo, .compacto .titulo { font-size:1.125rem; }
+  .vista { height:66vh; margin-top:-34vh; } .vista .pie { bottom:.25rem; } .vista h2 { font-size:2.4rem; }
+}
+.sin-senal .volumen, .sin-senal .tocar, .sin-senal #luces { display:none; }
+.sin-senal .pista p { white-space:normal; } .sin-senal #reproductor { grid-template-columns:1fr; } .quieto #escena { height:var(--alto); } .quieto #dia { display:none; }
+/* Sin transición de color en la primera carga */
+.cargando *, .cargando *::after { transition:none !important; }
+@media (prefers-reduced-motion:reduce) { *, *::after { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<header class="cabecera"><svg class="marca" viewBox="0 0 64 64" role="img" aria-label="Valentina FM"><path d="M12 12 32 54" fill="none" stroke="currentColor" stroke-width="12"/><path d="M32 56 55 8" fill="none" stroke="#F0A636" stroke-width="4.5"/></svg></header>
+<main>
+<section id="escena">
+  <div class="cuadro">
+    <div class="inicio" id="inicio">
+      <h1 class="titular" id="nombre">Valentina FM</h1>
+      <p class="lema" id="lema">Música y compañía a toda hora</p>
+    </div>
+    <div class="lente" id="lente" aria-hidden="true"><div class="radio" id="radio">
+      <div class="sombra"></div>
+      <div class="capa" data-de="-7"><div class="chapa i"></div><div class="chapa d"></div><div class="chapa s"></div><div class="chapa b"></div></div>
+      <div class="capa" data-de="6.2"><div class="lamina" style="background:#15201E"></div>
+        <div class="cristal"><svg viewBox="0 0 258 44" id="escala"></svg><div class="recorrido"><div class="aguja"></div></div></div>
+        <div class="vu" style="left:2em"><svg viewBox="0 0 64 42"></svg><div class="pluma"></div></div><div class="vu" style="left:9.4em"><svg viewBox="0 0 64 42"></svg><div class="pluma"></div></div></div>
+      <div class="capa" data-de="7" id="frontal"><div class="lamina"><svg viewBox="0 0 400 130" id="placa"></svg></div></div>
+    </div></div>
+  </div>
+</section>
+<section id="dia" aria-hidden="true"><div class="cuadro"><div id="tunel"></div></div></section>
+<section id="ambiente"><div class="cuadro"><div id="pantalla">
+  <video data-src="medios/estudio.mp4" poster="medios/estudio.webp" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <h2 class="titular">Sube el volumen y quédate</h2>
+</div></div></section>
+<section id="cierre">
+  <div><h2 class="titular">Pásale la radio a alguien</h2>
+  <div class="acciones"><button id="compartir" type="button">Compartir la radio</button><a href="medios/cartel.jpg" download="Valentina FM.jpg">Descargar el cartel</a></div></div>
+  <img src="medios/cartel.webp" width="1200" height="630" loading="lazy" decoding="async" alt="Cartel de Valentina FM: música y compañía a toda hora, en directo">
+</section>
+</main>
+<section id="reproductor" aria-label="Reproductor">
+  <button class="tocar" type="button" aria-pressed="false" aria-label="Escuchar la radio"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l12-8z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <div class="pista"><p class="titulo" id="titulo">Sintonizando</p><p class="estado" role="status">Pulsa para escuchar</p></div>
+  <div id="luces" aria-hidden="true"></div>
+  <label class="volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm12.500 -1.500a6 6 0 0 1 0 9l1.400 1.400a8 8 0 0 0 0-11.800z"/></svg><input id="volumen" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volumen"></label>
+</section>
+<script src="config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
+const BASE = String(window.RADIO?.direccion || '').trim().replace(/\/+$/, '');
+const raiz = document.documentElement;
+// Dónde acompaña la radio: una foto y su sitio
+const LUGARES = [['tarde', 'Antes del concierto'], ['madrugada', 'En la carretera'], ['amanecer', 'Con el primer café'], ['manana', 'En el taller'], ['sobremesa', 'En el bar de siempre'], ['noche', 'De vuelta en casa']];
+
+// ---------- Audio: si la señal se corta, vuelve a conectar sola ----------
+const audio = new Audio(); audio.preload = 'none'; if (BASE) audio.crossOrigin = 'anonymous';
+let quiere = false, intento = 0, espera = null, vigia = null;
+function decir(t) { const e = document.querySelector('.estado'); if (e.textContent !== t) e.textContent = t; }
+function vigilar(ms) { clearTimeout(vigia); vigia = setTimeout(reconectar, ms); }
+function conectar() {
+  clearTimeout(espera); espera = null;
+  audio.src = BASE + '/senal.mp3?' + Date.now();
+  raiz.classList.add('buscando'); raiz.classList.remove('al-aire');
+  vigilar(15000);
+  audio.play().catch((e) => { if (e.name === 'NotAllowedError') { parar(); decir('El navegador bloqueó el sonido. Pulsa otra vez'); } });
+}
+function reconectar() {
+  if (!quiere || espera) return;
+  raiz.classList.remove('al-aire'); clearTimeout(vigia); decir('Se perdió la conexión. Reconectando…');
+  espera = setTimeout(conectar, Math.min(1000 * 2 ** intento++, 10000));
+}
+function boton() {
+  raiz.classList.toggle('suena', quiere);
+  if (!quiere) raiz.classList.remove('al-aire', 'buscando');
+  for (const b of todos('.tocar')) { b.setAttribute('aria-pressed', quiere); b.setAttribute('aria-label', quiere ? 'Detener la radio' : 'Escuchar la radio'); }
+}
+function parar() {
+  quiere = false; clearTimeout(espera); clearTimeout(vigia); espera = null;
+  audio.pause(); audio.removeAttribute('src'); audio.load(); boton(); decir('Pulsa para escuchar');
+}
+function escuchar() { if (quiere) return; quiere = true; intento = 0; boton(); decir('Conectando…'); conectar(); }
+for (const b of todos('.tocar')) b.onclick = () => quiere ? parar() : escuchar();
+audio.onplaying = () => { if (quiere) { intento = 0; vigilar(12000); raiz.classList.remove('buscando'); raiz.classList.add('al-aire'); medirSonido(); moverAgujas(); decir('Estás escuchando en directo'); } };
+audio.ontimeupdate = () => { if (quiere && !espera) vigilar(12000); };
+audio.onerror = audio.onended = reconectar;
+// Las agujas siguen el sonido real donde el navegador lo permite sin tocar la salida de audio; en el resto se mueven solas
+let analiza = null, contexto = null, fuente = null, muestras = null, nivel = [0, 0], girando = false;
+function medirSonido() {
+  if (typeof audio.captureStream !== 'function') return;
+  try {
+    contexto ??= new AudioContext(); contexto.resume().catch(() => {});
+    const flujo = audio.captureStream(); if (!flujo.getAudioTracks().length) return;
+    fuente?.disconnect(); fuente = contexto.createMediaStreamSource(flujo);
+    analiza ??= contexto.createAnalyser(); analiza.fftSize = 1024; muestras ??= new Float32Array(1024); fuente.connect(analiza);
+  } catch { analiza = null; }
+}
+const luces = [], hayAgujas = () => medidas && (scrollY < medidas.escena + medidas.alto || !angosta.matches);
+function agujas(t) {
+  const viva = raiz.classList.contains('al-aire');
+  let v = 0;
+  if (viva && analiza) { analiza.getFloatTimeDomainData(muestras); let s = 0; for (const x of muestras) s += x * x; v = limitar(1 + 20 * Math.log10(Math.sqrt(s / 1024) + 1e-5) / 34); }
+  else if (viva) v = .55 + .16 * Math.sin(t / 170) + .12 * Math.sin(t / 71);
+  for (const [i, e] of [...todos('.pluma')].entries()) { nivel[i] += (v - nivel[i]) * (v > nivel[i] ? .3 : .09) * (i ? .85 : 1); e.style.transform = `rotate(${-46 + nivel[i] * 86}deg)`; }
+  const on = Math.round(nivel[0] * luces.length); luces.forEach((l, i) => l.classList.toggle('on', i < on));
+  girando = (viva || nivel[0] > .01) && !quieto.matches && hayAgujas();
+  if (girando) requestAnimationFrame(agujas);
+}
+const moverAgujas = () => { if (!girando && !quieto.matches && raiz.classList.contains('al-aire') && hayAgujas()) { girando = true; requestAnimationFrame(agujas); } };
+addEventListener('online', () => { if (espera) conectar(); });
+function volumen(v) { audio.volume = v; document.querySelector('[data-mando=volumen]')?.style.setProperty('--giro', v * 270 - 135 + 'deg'); }
+let guardado = 1; try { guardado = Math.min(1, Math.max(0, Number(localStorage.getItem('volumen') ?? 1) || 0)); } catch {}
+$('volumen').value = guardado; 
+$('volumen').oninput = (e) => { volumen(+e.target.value); try { localStorage.setItem('volumen', e.target.value); } catch {} };
+if ('mediaSession' in navigator) for (const [a, f] of [['play', escuchar], ['pause', parar], ['stop', parar]]) try { navigator.mediaSession.setActionHandler(a, f); } catch {}
+
+// ---------- Dibujo del sintonizador, capa por capa ----------
+const hueco = (x, y, w, h) => `M${x} ${y}v${h}h${w}v${-h}z`;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+$('placa').innerHTML = `<defs><linearGradient id="al" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1F3F2"/><stop offset=".35" stop-color="#C9D0CC"/><stop offset=".6" stop-color="#E3E7E5"/><stop offset="1" stop-color="#AEB7B2"/></linearGradient><pattern id="cep" width="400" height="2" patternUnits="userSpaceOnUse"><path d="M0 .5h400" stroke="#07211D" stroke-opacity=".07" stroke-width=".6"/></pattern></defs>
+  <path id="chapa" fill="url(#al)" fill-rule="evenodd" d="M0 0h400v130h-400z${hueco(20, 16, 258, 44)}${hueco(20, 72, 64, 42)}${hueco(94, 72, 64, 42)}"/><path fill="url(#cep)" fill-rule="evenodd" d="M0 0h400v130h-400z${hueco(20, 16, 258, 44)}${hueco(20, 72, 64, 42)}${hueco(94, 72, 64, 42)}"/>
+  <g fill="none" stroke="#6E7975" stroke-width="1.2"><path d="${hueco(20, 16, 258, 44)}${hueco(20, 72, 64, 42)}${hueco(94, 72, 64, 42)}"/></g>
+  <g fill="#6E7975">${[[8, 8], [392, 8], [8, 122], [392, 122]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/><path d="M${x - 2} ${y - 1.500}l4 3" stroke="#E6EAE7" stroke-width=".9"/>`).join('')}</g>
+  <g font-family="Saira,Arial" font-size="6.500" font-weight="600" fill="#07211D" text-anchor="middle"><text x="190" y="121">Volumen</text><text x="226" y="121">Graves</text><text x="262" y="121">Agudos</text><text x="339" y="100">Sintonía</text></g>
+  <g stroke="#7F8986" stroke-width="1.5">${[[319, 52, 33], [190, 95, 16], [226, 95, 16], [262, 95, 16]].map(([x, y, d]) => `<circle cx="${x}" cy="${y}" r="${d}" fill="url(#al)"/><path d="M${x} ${y - d * .85}v${d * .5}" stroke="#07211D" stroke-width="2"/>`).join('')}</g>
+  <path d="M300 112h78" stroke="#07211D" stroke-width=".8"/>`;
+$('escala').innerHTML = `<g stroke="currentColor">${rep(81, (i) => { const x = 14 + i * 230 / 80; return `<path d="M${x} ${i % 8 ? i % 4 ? 28 : 24 : 20}V36" stroke-width="${i % 8 ? .6 : 1.4}"/>`; })}</g><g fill="currentColor" font-family="Saira,Arial" font-size="8.500" font-weight="600" text-anchor="middle">${rep(11, (i) => `<text x="${14 + i * 23}" y="14">${88 + i * 2}</text>`)}</g>`;
+for (const v of todos('.vu svg')) v.innerHTML = `<g fill="none" stroke="currentColor"><path d="M9 21A37 37 0 0 1 55 21" stroke-width="1"/><path d="M43 14.500A37 37 0 0 1 55 21" stroke="#D23B2A" stroke-width="3"/>${rep(9, (i) => `<path d="M32 12v5" stroke-width="1" transform="rotate(${-40 + i * 10} 32 49)"/>`)}</g><text x="32" y="33" font-family="Saira,Arial" font-size="7" font-weight="600" text-anchor="middle" fill="currentColor">VU</text>`;
+for (const [x, y, d, n, fino] of [[28.6, 1.9, 6.6, 7, 'sintonia'], [17.4, 7.9, 3.2, 5, 'volumen'], [21, 7.9, 3.2, 5], [24.6, 7.9, 3.2, 5]]) for (let i = 0; i <= n; i++) {
+  const e = document.createElement('div'); e.className = 'mando' + (i === n ? ' fin' : ''); if (i === n && fino) e.dataset.mando = fino;
+  e.style.cssText = `left:${x}em;top:${y}em;width:${d}em;height:${d}em;transform:translateZ(${(.1 + i * .22).toFixed(2)}em)`; $('frontal').append(e);
+}
+for (const e of todos('.capa')) e.style.transform = `translateZ(${e.dataset.de}em)`;
+$('luces').innerHTML = rep(28, () => '<i></i>'); luces.push(...$('luces').children);
+volumen(guardado);
+
+// ---------- Scroll 3D ----------
+const quieto = matchMedia('(prefers-reduced-motion:reduce)');
+const angosta = matchMedia('(max-width:52rem) and (min-height:31.01rem)');
+const limitar = (v) => Math.min(1, Math.max(0, v));
+const suave = (v) => { v = limitar(v); return v * v * (3 - 2 * v); };
+let medidas = null, pedido = false;
+// El nombre ocupa todo el ancho; si es largo, baja de tamaño y pasa a varias líneas
+function ajustarNombre() {
+  const h = $('nombre'), caja = $('inicio').clientWidth, tope = innerHeight * (medidas?.bajo ?? innerHeight <= 496 ? .2 : .235);
+  h.style.whiteSpace = 'nowrap'; h.style.width = 'max-content'; h.style.fontSize = '100px';
+  const t = Math.min(caja / (h.getBoundingClientRect().width + 2) * 98, tope);
+  h.style.whiteSpace = h.style.width = ''; h.style.fontSize = Math.max(t, Math.min(48, caja / 6)) + 'px';
+}
+function medir() {
+  ajustarNombre();
+  const em = parseFloat(getComputedStyle($('radio')).fontSize), alto = document.querySelector('.cuadro').clientHeight, ancho = raiz.clientWidth;
+  medidas = { em, alto, ancho, estrecho: angosta.matches, bajo: innerHeight <= 496,
+    escena: $('escena').offsetHeight - alto, dia: $('dia').offsetTop, tramoDia: $('dia').offsetHeight - alto, amb: $('ambiente').offsetTop };
+  mover();
+}
+function mover() {
+  pedido = false;
+  if (!medidas) return;
+  const m = medidas, y = scrollY, p = m.escena > 0 ? limitar(y / m.escena) : 0;
+  const quieta = quieto.matches;
+  if (y < m.escena + m.alto) {
+    const frente = suave(p / .5), zoom = suave((p - .5) / .5);
+    // en el celular el equipo va grande y se sale por la derecha
+    const x0 = m.bajo ? m.ancho * .22 : m.estrecho ? 17.2 * m.em - m.ancho * .43 : 0, y0 = m.bajo ? 0 : m.alto * (m.estrecho ? .09 : .15);
+    const escala = 1 + zoom * (m.ancho / (25.8 * m.em) * 1.04 - 1);
+    $('radio').style.transform = `rotateX(${9 * (1 - frente)}deg) rotateY(${-26 * (1 - frente)}deg)`;
+    $('lente').style.transform = `translate(${x0 * (1 - frente) + 5.1 * m.em * escala * zoom}px,${y0 * (1 - frente) + 2.7 * m.em * escala * zoom}px) scale(${escala})`;
+    const ido = quieta ? 0 : limitar(p / .3);
+    $('inicio').style.opacity = 1 - ido; $('inicio').style.transform = `translateY(${-ido * 80}px)`; $('inicio').style.visibility = ido === 1 ? 'hidden' : '';
+    document.querySelector('[data-mando=sintonia]').style.setProperty('--giro', p * 540 + 'deg');
+  }
+  inclinar(y); moverAgujas();
+  $('reproductor').classList.toggle('compacto', y > 60);
+  if (placas.length && y > m.dia - m.alto && y < m.dia + m.tramoDia + m.alto) {
+    const t = limitar((y - m.dia) / (m.tramoDia || 1)) * (placas.length - 1), i = Math.floor(t);
+    const pos = i + suave((t - i - .15) / .7);
+    for (const [k, v] of placas.entries()) {
+      const d = k - pos, lado = k % 2 ? 1 : -1; // d: cuánto falta para llegar a esta foto
+      if (d < -.62 || d > 2.4) { v.style.visibility = ''; continue; }
+      const lejos = Math.max(0, d), pasa = Math.max(0, -d);
+      v.style.visibility = 'visible';
+      v.style.transform = `translate3d(${lado * (lejos * .34 + pasa * 1.1) * m.ancho}px,${-lejos * m.alto * .05}px,${-lejos * 1250 + pasa * 900}px) rotateY(${lado * -(Math.min(lejos, 1) * 34 + pasa * 40)}deg)`;
+      v.firstChild.style.opacity = Math.min(1, 1.15 - lejos * .42, (.62 + d) * 4);
+      v.lastChild.style.opacity = limitar(1.6 - lejos * 2.2) * limitar((.5 + d) * 4);
+    }
+  }
+}
+function inclinar(y) {
+  const m = medidas, q = quieto.matches ? 1 : suave((y - m.amb + m.alto) / (m.alto * 1.25));
+  if (y > m.amb - m.alto && y < m.amb + m.alto * 2) $('pantalla').style.transform = q === 1 ? '' : `rotateX(${(1 - q) * 38}deg) scale(${.68 + .32 * q})`;
+}
+// Los videos solo se descargan y reproducen cuando están a la vista; con ahorro de datos queda la foto.
+const ahorro = navigator.connection?.saveData;
+if ('IntersectionObserver' in window) {
+  const ojo = new IntersectionObserver((lista) => {
+    for (const { target: v, isIntersecting } of lista) {
+      if (!isIntersecting || quieto.matches || ahorro) { v.pause(); continue; }
+      if (!v.src) v.src = v.dataset.src;
+      v.play().catch(() => {});
+    }
+  }, { rootMargin: '25% 0px' });
+  for (const v of todos('video')) ojo.observe(v);
+}
+const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(mover); } };
+addEventListener('scroll', pedir, { passive: true });
+addEventListener('resize', medir);
+if ('ResizeObserver' in window) new ResizeObserver(() => medir()).observe(document.querySelector('main'));
+quieto.addEventListener?.('change', ajustarMovimiento);
+function ajustarMovimiento() { raiz.classList.toggle('quieto', quieto.matches); medir(); }
+
+// ---------- Datos en directo ----------
+const texto = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+function crear(tag, clase, t) { const e = document.createElement(tag); if (clase) e.className = clase; if (t) e.textContent = t; return e; }
+const placas = LUGARES.map(([foto, sitio], k) => {
+  const e = crear('article', 'vista'), img = crear('img'), pie = crear('div', 'pie');
+  if (k > 1) img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = `medios/dia-${foto}.webp`;
+  pie.append(crear('h2', 'titular', sitio)); e.append(img, pie); return e;
+});
+$('tunel').append(...placas);
+let viva = false;
+function pintar(e) {
+  const s = e.sonando; viva = true;
+  raiz.classList.remove('sin-senal'); document.title = e.nombre; texto($('nombre'), e.nombre); texto($('lema'), e.lema);
+  const titulo = !s ? 'En breve vuelve la música' : s.tipo === 'cunas' ? e.nombre : s.artista ? `${s.titulo}, de ${s.artista}` : s.titulo;
+  texto($('titulo'), titulo);
+  if ($('nombre').dataset.t !== e.nombre) { $('nombre').dataset.t = e.nombre; medir(); }
+  if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: titulo, artist: e.nombre });
+}
+function pintarApagada() {
+  raiz.classList.add('sin-senal'); texto($('titulo'), 'Fuera del aire');
+  decir('La radio está apagada ahora. Volverá a sonar aquí en cuanto se encienda.');
+}
+async function actualizar() {
+  const c = new AbortController(), limite = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await fetch(BASE + '/api/estado', { signal: c.signal }); if (!r.ok) throw 0;
+    const e = await r.json(), volvia = raiz.classList.contains('sin-senal');
+    pintar(e); if (volvia && !quiere) decir('Pulsa para escuchar');
+  } catch { if (!viva && !quiere) pintarApagada(); }
+  clearTimeout(limite); setTimeout(actualizar, document.hidden ? 20000 : 5000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
+$('compartir').onclick = async () => {
+  const datos = { title: document.title, url: location.href.split('#')[0] };
+  try {
+    if (navigator.share) return await navigator.share(datos);
+    await navigator.clipboard.writeText(datos.url); $('compartir').textContent = 'Enlace copiado';
+  } catch (e) { if (e.name === 'AbortError') return; $('compartir').textContent = 'Copia la dirección de la barra del navegador'; }
+  setTimeout(() => { $('compartir').textContent = 'Compartir la radio'; }, 3000);
+};
+$('dia').style.height = `calc(var(--alto) + ${(placas.length - 1) * 85}vh)`;
+ajustarMovimiento(); actualizar(); setTimeout(() => raiz.classList.remove('cargando'), 300);
+document.fonts?.ready.then(medir);
+</script>
+</body>
+</html>

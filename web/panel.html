@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de la radio</title>
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root { --azul:#0E3A32; --tinta:#07211D; --suave:#4C635D; --linea:#C7CDC9; --gris:#EEF1EF; --sol:#F0A636; --rojo:#B3261E; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { background:#fff; color:var(--tinta); font:500 1rem/1.5 Saira,"Helvetica Neue",Arial,sans-serif; padding-bottom:6rem; }
+.ancho { max-width:62rem; margin:0 auto; padding:0 1.25rem; }
+.aire { background:var(--azul); color:#fff; padding:1.75rem 0; }
+.aire .ancho { display:flex; flex-wrap:wrap; gap:1.25rem 2rem; align-items:center; }
+.aire .texto { flex:1 1 18rem; min-width:0; }
+h1 { font-size:1.75rem; font-weight:800; line-height:1.2; overflow-wrap:anywhere; }
+h2 { font-size:1.375rem; font-weight:800; margin:2.75rem 0 .35rem; }
+.ayuda { color:var(--suave); max-width:62ch; margin-bottom:1rem; }
+button, .boton { font:inherit; font-weight:700; padding:.6rem 1rem; border-radius:.5rem; border:2px solid var(--azul); background:#fff; color:var(--azul); cursor:pointer; text-decoration:none; display:inline-block; }
+button.fuerte, .aire .boton { background:var(--sol); border-color:var(--sol); color:var(--tinta); }
+.aire button { background:transparent; border-color:#fff; color:#fff; }
+button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:3px solid #D23B2A; outline-offset:2px; }
+input, select { font:inherit; color:inherit; padding:.55rem .7rem; border:2px solid var(--linea); border-radius:.5rem; background:#fff; width:100%; min-width:0; }
+#carpetas { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+#carpetas button { border-color:var(--linea); color:var(--tinta); }
+#carpetas button[aria-pressed=true] { background:var(--azul); border-color:var(--azul); color:#fff; }
+#zona { display:block; border:3px dashed var(--azul); border-radius:.75rem; background:var(--gris); padding:2rem 1.25rem; text-align:center; cursor:pointer; }
+#zona.encima { background:var(--sol); }
+#zona:focus-within { outline:3px solid #D23B2A; outline-offset:2px; }
+#zona strong { display:block; font-size:1.125rem; }
+#zona input { position:absolute; width:1px; height:1px; opacity:0; }
+#subidas, #audios { list-style:none; padding:0; }
+#subidas li { padding:.5rem 0; overflow-wrap:anywhere; } #subidas .mal { color:var(--rojo); }
+#audios { margin-top:1rem; max-height:24rem; overflow:auto; }
+#audios li { display:flex; gap:1rem; align-items:center; justify-content:space-between; padding:.45rem 0; border-bottom:1px solid var(--linea); }
+#audios span { min-width:0; overflow-wrap:anywhere; } #audios button { padding:.3rem .7rem; flex:none; }
+#vacio { margin-top:1rem; }
+#conexion { border-top:1px solid var(--linea); margin-bottom:1rem; }
+#conexion div { display:grid; grid-template-columns:11rem 1fr auto; gap:1rem; align-items:center; padding:.45rem 0; border-bottom:1px solid var(--linea); min-height:3.1rem; }
+#conexion dt { color:var(--suave); } #conexion dd { margin:0; font-weight:700; overflow-wrap:anywhere; } #conexion button { padding:.3rem .7rem; }
+#estadoApp { font-weight:700; color:var(--tinta); margin-bottom:.35rem; } #estadoApp.mal { color:var(--rojo); }
+.datos { display:grid; grid-template-columns:1fr 1fr; gap:1rem; } .datos label span { display:block; margin-bottom:.25rem; }
+@media (max-width:44rem) { .datos { grid-template-columns:1fr; } #conexion div { grid-template-columns:1fr auto; gap:0 1rem; } #conexion dt { grid-column:1/-1; } }
+#barra { position:fixed; inset:auto 0 0; background:var(--tinta); color:#fff; padding:.9rem 0; }
+#barra .ancho { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; }
+#aviso { margin:0; }
+</style>
+</head>
+<body>
+<div class="aire"><div class="ancho">
+  <div class="texto"><h1 id="sonando">Conectando…</h1><p id="resumen"></p></div>
+  <button id="saltar" type="button">Pasar a la siguiente</button>
+  <a class="boton" id="abrir" target="_blank" rel="noopener">Abrir la radio</a>
+</div></div>
+<div class="ancho">
+  <h2>Audios</h2>
+  <p class="ayuda" id="explica"></p>
+  <div id="carpetas" role="group" aria-label="Carpeta"></div>
+  <label id="zona"><strong id="zonaTitulo"></strong>Arrastra los archivos aquí o haz clic para elegirlos. MP3, M4A, AAC, OGG, OPUS, FLAC o WAV.
+    <input id="archivos" type="file" multiple accept=".mp3,.m4a,.aac,.ogg,.opus,.flac,.wav,audio/*"></label>
+  <ul id="subidas" aria-live="polite"></ul>
+  <p id="vacio" class="ayuda" hidden></p>
+  <ul id="audios"></ul>
+
+  <h2>Transmitir desde una app</h2>
+  <p class="ayuda" id="estadoApp" role="status"></p>
+  <p class="ayuda">Usa BUTT, Mixxx u otra app que transmita a un servidor Icecast 2. Escribe en ella estos datos una sola vez y pulsa transmitir. Al detenerla, tu música vuelve sola.</p>
+  <dl id="conexion"></dl>
+  <p class="ayuda" id="deCelular"></p>
+  <button id="nuevaClave" type="button">Cambiar la contraseña</button>
+
+  <h2>Datos de la radio</h2>
+  <div class="datos">
+    <label><span>Nombre</span><input id="nombre" maxlength="60"></label>
+    <label><span>Lema</span><input id="lema" maxlength="120"></label>
+    <label><span>Canciones entre cuñas (0 para no poner cuñas)</span><input id="cunaCada" type="number" min="0" max="50" step="1"></label>
+  </div>
+</div>
+<div id="barra" hidden><div class="ancho"><p id="aviso" role="status"></p><span><button id="descartar" type="button">Descartar</button> <button id="guardar" class="fuerte" type="button">Guardar cambios</button></span></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const CARPETAS = {
+  musica: ['Música', 'Suena seguida, a cualquier hora, en orden variado y sin repetir enseguida.'],
+  cunas: ['Cuñas', 'Avisos cortos y saludos de la emisora que suenan entre canciones.'],
+};
+let datos = null, carpeta = 'musica', cambios = false, firma = '';
+
+async function pedir(metodo, ruta, cuerpo) {
+  let r;
+  try { r = await fetch(ruta, { method: metodo, headers: { 'X-Radio': 'panel' }, body: cuerpo }); }
+  catch { throw new Error('No hay conexión con la radio. Comprueba que está encendida.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'La radio no pudo completar la orden.');
+  return j;
+}
+function crear(tag, props = {}, ...hijos) { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; }
+function marcar(texto = 'Tienes cambios sin guardar') { cambios = true; $('barra').hidden = false; $('aviso').textContent = texto; }
+
+function rellenar(a) {
+  for (const k of ['nombre', 'lema', 'cunaCada']) $(k).value = a[k];
+  cambios = false; $('barra').hidden = true;
+}
+function pintarAudios() {
+  for (const b of $('carpetas').children) { b.setAttribute('aria-pressed', b.dataset.c === carpeta); b.textContent = `${CARPETAS[b.dataset.c][0]} (${datos.audios[b.dataset.c].length})`; }
+  $('explica').textContent = CARPETAS[carpeta][1];
+  $('zonaTitulo').textContent = `Subir a ${CARPETAS[carpeta][0]}`;
+  const lista = datos.audios[carpeta], nueva = carpeta + JSON.stringify(lista);
+  if (nueva === firma) return;
+  firma = nueva;
+  $('vacio').hidden = lista.length > 0;
+  $('vacio').textContent = carpeta === 'cunas' ? 'Todavía no hay cuñas, así que no sonará ninguna.' : 'Todavía no hay música. Mientras tanto suenan las melodías de prueba.';
+  $('audios').replaceChildren(...lista.map((n) => crear('li', {}, crear('span', { textContent: n }),
+    crear('button', { type: 'button', textContent: 'Quitar', ariaLabel: `Quitar ${n}`, onclick: () => quitar(carpeta, n) }))));
+}
+async function quitar(c, n) {
+  if (!confirm(`¿Quitar «${n}» de la radio? Quedará guardado en la papelera de la carpeta audios.`)) return;
+  try { await pedir('DELETE', '/api/audio?' + new URLSearchParams({ carpeta: c, nombre: n })); await cargar(); } catch (e) { alert(e.message); }
+}
+async function subir(archivos) {
+  const destino = carpeta;
+  $('subidas').replaceChildren();
+  const filas = [...archivos].map((f) => { const li = crear('li', { textContent: `${f.name}: en espera` }); $('subidas').append(li); return [f, li]; });
+  for (const [f, li] of filas) {
+    li.textContent = `${f.name}: subiendo…`;
+    try { await pedir('PUT', '/api/audio?' + new URLSearchParams({ carpeta: destino, nombre: f.name }), f); li.textContent = `${f.name}: listo, en ${CARPETAS[destino][0]}`; await cargar().catch(() => {}); }
+    catch (e) { li.className = 'mal'; li.textContent = `${f.name}: ${e.message}`; }
+  }
+}
+let firmaApp = '';
+function pintarApp() {
+  const { app, ajustes } = datos;
+  $('estadoApp').textContent = app.alAire ? 'Tu app está al aire.' : app.conectada ? 'App conectada, esperando su audio.' : app.aviso || 'Ninguna app transmitiendo ahora.';
+  $('estadoApp').className = 'ayuda' + (!app.conectada && app.aviso ? ' mal' : '');
+  $('saltar').hidden = app.alAire;
+  const nueva = JSON.stringify([app.puerto, app.red, ajustes.clave]);
+  if (nueva === firmaApp) return;
+  firmaApp = nueva;
+  const filas = [['Tipo de servidor', 'Icecast 2'], ['Dirección', 'localhost', 1], ['Puerto', String(app.puerto), 1], ['Usuario', 'source', 1], ['Contraseña', ajustes.clave, 1], ['Punto de montaje', '/envivo', 1], ['Formato de audio', 'MP3, 128 kbps o más']];
+  $('conexion').replaceChildren(...filas.map(([t, v, copia]) => crear('div', {}, crear('dt', { textContent: t }), crear('dd', { textContent: v }), ...(copia ? [crear('button', { type: 'button', textContent: 'Copiar', ariaLabel: `Copiar ${t.toLowerCase()}`, onclick: (e) => copiar(v, e.target) })] : []))));
+  $('deCelular').textContent = app.red.length ? `Si la app está en un celular u otro PC de la misma red, en Dirección pon ${app.red.join(' o ')} en lugar de localhost.` : '';
+}
+async function copiar(texto, boton) {
+  try { await navigator.clipboard.writeText(texto); boton.textContent = 'Copiado'; setTimeout(() => { boton.textContent = 'Copiar'; }, 1500); }
+  catch { getSelection().selectAllChildren(boton.previousElementSibling); }
+}
+async function cargar() {
+  const primera = !datos;
+  datos = await pedir('GET', '/api/panel');
+  const s = datos.sonando;
+  $('sonando').textContent = s ? (s.artista ? `${s.titulo}, de ${s.artista}` : s.titulo) : 'Sin audio disponible';
+  $('resumen').textContent = `${datos.oyentes === 1 ? '1 persona escuchando' : datos.oyentes + ' personas escuchando'}.`;
+  $('abrir').href = `http://${location.hostname}:${datos.puertoPublico}/`;
+  if (primera) rellenar(datos.ajustes);
+  pintarAudios(); pintarApp();
+}
+for (const c of Object.keys(CARPETAS)) { const b = crear('button', { type: 'button', onclick: () => { carpeta = c; if (datos) pintarAudios(); } }); b.dataset.c = c; $('carpetas').append(b); }
+$('archivos').onchange = (e) => { subir([...e.target.files]); e.target.value = ''; };
+for (const t of ['dragover', 'drop']) addEventListener(t, (e) => e.preventDefault());
+$('zona').ondragover = () => $('zona').classList.add('encima');
+$('zona').ondragleave = () => $('zona').classList.remove('encima');
+$('zona').ondrop = (e) => { $('zona').classList.remove('encima'); if (e.dataTransfer.files.length) subir(e.dataTransfer.files); };
+for (const k of ['nombre', 'lema', 'cunaCada']) $(k).oninput = () => marcar();
+$('descartar').onclick = () => rellenar(datos.ajustes);
+$('guardar').onclick = async () => {
+  $('guardar').disabled = true;
+  try {
+    const cada = $('cunaCada').value;
+    const r = await pedir('POST', '/api/ajustes', JSON.stringify({
+      nombre: $('nombre').value, lema: $('lema').value, cunaCada: cada === '' ? 0 : Number(cada),
+    }));
+    datos.ajustes = r.ajustes; rellenar(r.ajustes); cargar().catch(() => {});
+  } catch (e) { marcar(e.message); }
+  $('guardar').disabled = false;
+};
+$('saltar').onclick = async () => { $('saltar').disabled = true; try { await pedir('POST', '/api/saltar'); await new Promise((r) => setTimeout(r, 700)); await cargar(); } catch (e) { alert(e.message); } $('saltar').disabled = false; };
+$('nuevaClave').onclick = async () => {
+  if (!confirm('¿Cambiar la contraseña? La app que esté transmitiendo se desconectará y tendrás que escribir la nueva en ella.')) return;
+  try { await pedir('POST', '/api/clave'); await cargar(); } catch (e) { alert(e.message); }
+};
+addEventListener('beforeunload', (e) => { if (cambios) e.preventDefault(); });
+(async function bucle() {
+  try { await cargar(); } catch (e) { $('sonando').textContent = 'La radio está apagada'; $('resumen').textContent = 'Enciéndela y este panel se conectará solo.'; }
+  setTimeout(bucle, 4000);
+})();
+</script>
+</body>
+</html>

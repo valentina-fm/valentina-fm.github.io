@@ -1,0 +1,46 @@
+﻿VALENTINA FM - GUÍA RÁPIDA PARA WINDOWS 10
+
+INSTALAR (una sola vez)
+1. Copia la carpeta "radio" al PC, por ejemplo en C:\radio
+   Si viene en un ZIP, primero clic derecho > Extraer todo.
+2. Haz doble clic en "Instalar en Windows.bat".
+   Si Windows muestra un aviso azul: Más información > Ejecutar de todas formas.
+3. Responde S a las dos preguntas: encenderse sola y no suspender el PC.
+
+ENCENDER
+Haz doble clic en "Encender radio.bat". Se abre el panel en el navegador.
+Si el Firewall de Windows pregunta por Node.js, permite las redes privadas.
+Deja abierta la ventana negra: si la cierras, la radio se apaga.
+
+DIRECCIONES EN ESE PC
+Escuchar:  http://localhost:8000
+Panel:     http://localhost:8001   (solo se abre desde ese mismo PC)
+
+PONER MÚSICA
+En el panel arrastra tus canciones a Música. Suenan desde ese momento, seguidas
+y a cualquier hora. En Cuñas van los avisos cortos que suenan entre canciones.
+Las melodías de prueba dejan de sonar cuando subes tu primera canción.
+Lo que quitas va a la carpeta audios\.papelera. Bórrala tú si quieres espacio.
+
+TRANSMITIR DESDE UNA APP (OPCIONAL)
+Sirve cualquier app que transmita a un servidor Icecast 2, como BUTT o Mixxx,
+las dos gratis. El panel muestra los datos y los copia con un botón:
+- Tipo: Icecast 2. Dirección: localhost. Puerto: 8002. Usuario: source.
+- Contraseña: la que aparece en tu panel. Punto de montaje: /envivo
+En BUTT: Settings, ADD, escribe los datos, guarda y pulsa el botón de play.
+En Mixxx: Preferences, Live Broadcasting, escribe los datos y pulsa OK. Después,
+Options, Enable Live Broadcasting.
+Mientras la app transmite, suena la app. Al detenerla, tu música vuelve sola.
+
+SI ALGO FALLA
+- La radio se detiene: se enciende sola otra vez en 5 segundos.
+- Un archivo está dañado: lo salta y sigue con otro.
+- Se corta el internet: los oyentes se reconectan solos cuando vuelve.
+- Se va la luz: activa en la BIOS "Restore on AC Power Loss", si aparece.
+  La radio se enciende al iniciar sesión en Windows; si hay contraseña,
+  alguien tiene que escribirla.
+- Para ver qué pasó, abre el archivo radio.log.
+
+MÚSICA CON DERECHOS
+Para emitir en público canciones de otros artistas necesitas la licencia de la
+entidad de autores de tu país. Tu música y la música libre no la necesitan.
