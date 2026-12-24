@@ -167,7 +167,7 @@ h1 { font-size:clamp(3.2rem,16vw,9rem); line-height:.8; }
   <div id="luces" aria-hidden="true"></div>
   <label class="volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm12.500 -1.500a6 6 0 0 1 0 9l1.400 1.400a8 8 0 0 0 0-11.800z"/></svg><input id="volumen" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volumen"></label>
 </section>
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?' + Math.floor(Date.now() / 6e4) + '"><\/script>'); // sin copia vieja: la dirección puede cambiar</script>
 <script>
 const $ = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 // En el PC de la radio y en su red, el sonido se toma directo de ella; desde fuera, de su dirección pública.
