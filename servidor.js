@@ -157,7 +157,7 @@ function elegirSiguiente() {
     const cuna = elegirDe(listar('cunas'));
     if (cuna) return cuna;
   }
-  const pista = elegirDe(listar('musica')) || elegirDe(listar('demo'));
+  const pista = elegirDe(listar('musica')) || (CON_APP ? null : elegirDe(listar('demo')));
   if (pista) cancionesDesdeCuna++;
   return pista;
 }
