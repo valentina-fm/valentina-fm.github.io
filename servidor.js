@@ -84,6 +84,7 @@ const PREDETERMINADOS = {
   nombre: 'Valentina FM',
   lema: 'Música y compañía a toda hora',
   cunaCada: 3,
+  avisos: 30,
 };
 
 // Contraseña al azar, sin letras que se confundan, para escribirla fácil también en un celular.
@@ -99,7 +100,9 @@ function validarAjustes(a) {
   if (!nombre) throw new Error('Escribe el nombre de la radio.');
   const cunaCada = Number(a.cunaCada);
   if (!Number.isInteger(cunaCada) || cunaCada < 0 || cunaCada > 50) throw new Error('Las cuñas deben sonar cada 0 a 50 canciones.');
-  return { nombre, lema: texto(a.lema, 120), cunaCada };
+  const avisos = Number(a.avisos ?? PREDETERMINADOS.avisos);
+  if (![0, 30, 60].includes(avisos)) throw new Error('Los avisos de hora y clima van cada media hora, cada hora o apagados.');
+  return { nombre, lema: texto(a.lema, 120), cunaCada, avisos };
 }
 
 function guardarAjustes(a) {
@@ -385,6 +388,98 @@ function audioDeApp(n) {
   return Buffer.concat([audio], n);
 }
 
+// ---------- Hora y clima dichos por la radio ----------
+// La voz está grabada por frases en la carpeta "voz". Se dice encima de la música, que baja mientras tanto.
+const VOZ = path.join(__dirname, 'voz');
+const LUGAR = { nombre: 'Catavi, Potosí', lat: -18.41421, lon: -66.56571 };
+const CLIMA_URL = process.env.CLIMA_URL || `https://api.open-meteo.com/v1/forecast?latitude=${LUGAR.lat}&longitude=${LUGAR.lon}&current=temperature_2m,weather_code,wind_speed_10m`;
+const CIELO = {
+  0: ['despejado', 'Despejado'], 1: ['nubes', 'Algunas nubes'], 2: ['nubes', 'Algunas nubes'], 3: ['nublado', 'Nublado'],
+  45: ['niebla', 'Niebla'], 48: ['niebla', 'Niebla'],
+  51: ['llovizna', 'Llovizna'], 53: ['llovizna', 'Llovizna'], 55: ['llovizna', 'Llovizna'], 56: ['llovizna', 'Llovizna'], 57: ['llovizna', 'Llovizna'],
+  61: ['lluvia-ligera', 'Lluvia ligera'], 63: ['lluvia', 'Lluvia'], 65: ['lluvia-fuerte', 'Lluvia fuerte'], 66: ['lluvia', 'Lluvia'], 67: ['lluvia-fuerte', 'Lluvia fuerte'],
+  71: ['nieve', 'Nieve'], 73: ['nieve', 'Nieve'], 75: ['nieve-fuerte', 'Nevada fuerte'], 77: ['nieve', 'Nieve'],
+  80: ['chubascos', 'Chubascos'], 81: ['chubascos', 'Chubascos'], 82: ['lluvia-fuerte', 'Lluvia fuerte'], 85: ['nieve', 'Nieve'], 86: ['nieve-fuerte', 'Nevada fuerte'],
+  95: ['tormenta', 'Tormenta eléctrica'], 96: ['granizo', 'Tormenta con granizo'], 99: ['granizo', 'Tormenta con granizo'],
+};
+let clima = null;
+let voz = null; // { audio, pos, nivel }
+let ultimoAviso = 0;
+
+async function leerClima() {
+  let espera = 15 * 60000;
+  try {
+    const r = await fetch(CLIMA_URL, { signal: AbortSignal.timeout(15000) });
+    const c = (await r.json()).current;
+    if (!Number.isFinite(c?.temperature_2m) || !CIELO[c.weather_code]) throw new Error('respuesta sin datos');
+    clima = { temp: Math.round(c.temperature_2m) + 0, cielo: CIELO[c.weather_code], viento: c.wind_speed_10m >= 40, leido: Date.now() };
+  } catch (e) {
+    if (!clima || Date.now() - clima.leido > 3600000) log('No se pudo leer el clima:', e.message);
+    espera = 2 * 60000;
+  }
+  setTimeout(leerClima, espera).unref();
+}
+const climaActual = () => (clima && Date.now() - clima.leido < 90 * 60000 ? clima : null); // uno más viejo no se dice
+
+// Bolivia está siempre en UTC-4: no depende de la zona horaria que tenga puesta el equipo.
+const horaBolivia = (t) => { const d = new Date(t - 4 * 3600000); return [d.getUTCHours(), d.getUTCMinutes()]; };
+
+function decirHoraYClima(ahora = Date.now()) {
+  if (voz) return;
+  const [h, m] = horaBolivia(ahora);
+  const media = m >= 30;
+  const frases = ajustes.nombre.toLowerCase() === 'valentina fm' ? [media ? 'c-nombre' : 'c-lema'] : [];
+  frases.push(`h${String(h).padStart(2, '0')}${media ? '30' : '00'}`);
+  const c = climaActual();
+  if (c) frases.push(`t${c.temp}`, `c-${c.cielo[0]}`, ...(c.viento ? ['c-viento'] : []));
+  const rutas = frases.map((f) => path.join(VOZ, f + '.mp3')).filter((f) => fs.existsSync(f)); // una temperatura fuera de lo grabado se omite
+  if (!rutas.length) return log('Faltan las grabaciones de la carpeta "voz".');
+  const v = voz = { audio: null, pos: 0, nivel: 1 };
+  const cadena = rutas.map((_, i) => `[${i}:a]apad=pad_dur=0.35[a${i}]`).join(';') + ';' + rutas.map((_, i) => `[a${i}]`).join('') + `concat=n=${rutas.length}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=7[s]`;
+  const p = spawn(FFMPEG, ['-nostdin', '-v', 'error', ...rutas.flatMap((f) => ['-i', 'file:' + f]), '-filter_complex', cadena, '-map', '[s]', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'],
+    { stdio: ['ignore', 'pipe', 'ignore'], ...PROCESO });
+  const partes = [];
+  p.stdout.on('data', (b) => partes.push(b));
+  p.on('error', () => { if (voz === v) voz = null; });
+  p.on('close', (codigo) => {
+    const audio = Buffer.concat(partes);
+    if (codigo || audio.length < BYTES_SEG) { voz = null; return log('No se pudo preparar el aviso de hora y clima.'); }
+    v.audio = audio;
+    log('Aviso:', frases.join(', '));
+  });
+  setTimeout(() => { if (!v.audio) p.kill('SIGKILL'); }, 20000).unref();
+}
+
+// Mezcla la voz con lo que esté sonando: la música baja en medio segundo, y vuelve igual al terminar.
+function mezclarVoz(musica) {
+  if (!voz?.audio) return musica;
+  const { audio } = voz;
+  const salida = Buffer.allocUnsafe(musica.length);
+  for (let i = 0; i < musica.length; i += 4) {
+    const queda = voz.pos < audio.length;
+    voz.nivel = queda ? Math.max(0.16, voz.nivel - 1 / 22050) : Math.min(1, voz.nivel + 1 / 44100);
+    const habla = queda && voz.nivel <= 0.4;
+    for (let c = 0; c < 4; c += 2) {
+      const s = musica.readInt16LE(i + c) * voz.nivel + (habla ? audio.readInt16LE(voz.pos + c) : 0);
+      salida.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(s))), i + c);
+    }
+    if (habla) voz.pos += 4;
+  }
+  if (voz.pos >= audio.length && voz.nivel >= 1) voz = null;
+  return salida;
+}
+
+function revisarAviso() {
+  if (!ajustes.avisos) return;
+  const ahora = Date.now();
+  const turno = Math.floor(ahora / (ajustes.avisos * 60000));
+  if (turno === ultimoAviso) return;
+  const primera = !ultimoAviso;
+  ultimoAviso = turno;
+  // Solo con música sonando y en el minuto exacto: ni al encender ni al volver de una suspensión.
+  if (!primera && sonando && ahora % (ajustes.avisos * 60000) < 60000) decirHoraYClima(ahora);
+}
+
 const IP_PRIVADA = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/;
 const direccionesRed = () => Object.values(os.networkInterfaces()).flat()
   .filter((i) => i.family === 'IPv4' && !i.internal && IP_PRIVADA.test(i.address)).map((i) => i.address);
@@ -447,7 +542,7 @@ function latido() {
     fallidos.set(preparada.pista.ruta, Date.now()); log('No se pudo reproducir:', preparada.pista.nombre);
     preparada = null;
   }
-  const enviar = (audio) => { if (codificador?.stdin.writable && codificador.stdin.writableLength < BYTES_SEG * 5) codificador.stdin.write(audio); };
+  const enviar = (audio) => { if (codificador?.stdin.writable && codificador.stdin.writableLength < BYTES_SEG * 5) codificador.stdin.write(mezclarVoz(audio)); };
   const app = audioDeApp(deben);
   if (app) {
     if (!preparada && Date.now() >= reintentarEn) preparar(); // la siguiente canción espera lista para cuando la app pare
@@ -507,9 +602,11 @@ function servirMedio(req, res, archivo) {
 
 function estado() {
   const s = sonando;
+  const c = climaActual();
   return {
     nombre: ajustes.nombre, lema: ajustes.lema,
     sonando: s && { titulo: s.titulo, artista: s.artista, tipo: s.carpeta },
+    clima: c && { lugar: LUGAR.nombre, temp: c.temp, cielo: c.cielo[1] },
   };
 }
 
@@ -624,6 +721,11 @@ async function atenderPanel(req, res) {
       const nuevos = { ...validarAjustes(await leerJson(req)), clave: ajustes.clave };
       guardarAjustes(nuevos); ajustes = nuevos; descartarPreparada();
       return json(res, 200, { ajustes });
+    }
+    if (orden === 'POST /api/aviso') {
+      req.resume();
+      if (!sonando) throw new Error('Primero pon música: el aviso se dice encima de lo que está sonando.');
+      decirHoraYClima(); return json(res, 200, {});
     }
     if (orden === 'POST /api/vlc') { req.resume(); abrirVlc(); return json(res, 200, {}); }
     if (orden === 'POST /api/clave') { // también saca a quien esté transmitiendo con la anterior
@@ -768,6 +870,7 @@ async function principal() {
   arrancarCodificador();
   origen = process.hrtime.bigint();
   setInterval(latido, 100);
+  leerClima(); setInterval(revisarAviso, 1000);
   if (CON_APP) { setTimeout(abrirVlc, 500); setInterval(leerTitulo, 3000); }
   abrirPanel();
   console.log(`\n  ${ajustes.nombre} está al aire\n\n  Escuchar:  http://localhost:${PUERTO}\n  Panel:     http://localhost:${PUERTO_PANEL}\n\n  Para apagarla ${WINDOWS ? 'cierra esta ventana' : 'pulsa Ctrl+C'}\n`);

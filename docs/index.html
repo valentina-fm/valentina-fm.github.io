@@ -30,6 +30,8 @@ button { cursor:pointer; }
 .titular { font-weight:800; font-stretch:72%; letter-spacing:-.015em; line-height:.92; text-wrap:balance; overflow-wrap:break-word; }
 
 .cabecera { position:absolute; inset:0 0 auto; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:clamp(1.1rem,3vh,2rem) var(--margen); }
+.ahora { display:grid; justify-items:end; text-align:right; line-height:1.25; } .ahora time { font-size:clamp(1.6rem,3vw,2.25rem); font-weight:750; font-variant-numeric:tabular-nums; line-height:1.05; } .ahora span { font-size:1rem; white-space:nowrap; }
+.fuente { grid-column:1/-1; font-size:.9375rem; }
 .marca { display:block; width:2.6rem; height:2.6rem; }
 .cabecera a { font-weight:700; text-underline-offset:.3em; text-decoration-thickness:2px; padding:.5rem 0; }
 
@@ -132,7 +134,8 @@ h1 { font-size:clamp(3.2rem,16vw,9rem); line-height:.8; }
 </style>
 </head>
 <body>
-<header class="cabecera"><svg class="marca" viewBox="0 0 64 64" role="img" aria-label="Valentina FM"><path d="M12 12 32 54" fill="none" stroke="currentColor" stroke-width="12"/><path d="M32 56 55 8" fill="none" stroke="#F0A636" stroke-width="4.5"/></svg></header>
+<header class="cabecera"><svg class="marca" viewBox="0 0 64 64" role="img" aria-label="Valentina FM"><path d="M12 12 32 54" fill="none" stroke="currentColor" stroke-width="12"/><path d="M32 56 55 8" fill="none" stroke="#F0A636" stroke-width="4.5"/></svg>
+  <p class="ahora"><time id="hora"></time><span id="clima">Catavi, Potosí</span></p></header>
 <main>
 <section id="escena">
   <div class="cuadro">
@@ -159,6 +162,7 @@ h1 { font-size:clamp(3.2rem,16vw,9rem); line-height:.8; }
   <div><h2 class="titular">Pásale la radio a alguien</h2>
   <div class="acciones"><button id="compartir" type="button">Compartir la radio</button><a href="medios/cartel.jpg" download="Valentina FM.jpg">Descargar el cartel</a></div></div>
   <img src="medios/cartel.webp" width="1200" height="630" loading="lazy" decoding="async" alt="Cartel de Valentina FM: música y compañía a toda hora, en directo">
+  <p class="fuente">Clima de Catavi, Potosí. Datos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
 </section>
 </main>
 <section id="reproductor" aria-label="Reproductor">
@@ -343,16 +347,20 @@ const placas = LUGARES.map(([foto, sitio], k) => {
 });
 $('tunel').append(...placas);
 let viva = false;
+// La hora es siempre la de Bolivia (UTC-4), aunque escuchen desde otro país.
+function reloj() { texto($('hora'), new Date(Date.now() - 4 * 3600000).toISOString().slice(11, 16)); }
+reloj(); setInterval(reloj, 1000);
 function pintar(e) {
   const s = e.sonando; viva = true;
   raiz.classList.remove('sin-senal'); document.title = e.nombre; texto($('nombre'), e.nombre); texto($('lema'), e.lema);
   const titulo = !s ? 'En breve vuelve la música' : s.tipo === 'cunas' ? e.nombre : s.artista ? `${s.titulo}, de ${s.artista}` : s.titulo;
   texto($('titulo'), titulo);
+  texto($('clima'), e.clima ? `${e.clima.lugar.split(',')[0]} ${e.clima.temp}°, ${e.clima.cielo.toLowerCase()}` : 'Catavi, Potosí');
   if ($('nombre').dataset.t !== e.nombre) { $('nombre').dataset.t = e.nombre; medir(); }
   if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: titulo, artist: e.nombre });
 }
 function pintarApagada() {
-  raiz.classList.add('sin-senal'); texto($('titulo'), 'Fuera del aire');
+  raiz.classList.add('sin-senal'); texto($('clima'), 'Catavi, Potosí'); texto($('titulo'), 'Fuera del aire');
   decir('La radio está apagada ahora. Volverá a sonar aquí en cuanto se encienda.');
 }
 async function actualizar() {

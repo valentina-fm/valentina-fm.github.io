@@ -77,7 +77,10 @@ input, select { font:inherit; color:inherit; padding:.55rem .7rem; border:2px so
     <label><span>Nombre</span><input id="nombre" maxlength="60"></label>
     <label><span>Lema</span><input id="lema" maxlength="120"></label>
     <label><span>Canciones entre cuñas (0 para no poner cuñas)</span><input id="cunaCada" type="number" min="0" max="50" step="1"></label>
+    <label><span>La radio dice la hora y el clima</span><select id="avisos"><option value="30">Cada media hora</option><option value="60">Cada hora</option><option value="0">Nunca</option></select></label>
   </div>
+  <button id="decirHora" type="button" style="margin-top:1rem">Probar el aviso</button>
+  <p class="ayuda" id="climaPanel" role="status"></p>
 </div>
 <div id="barra" hidden><div class="ancho"><p id="aviso" role="status"></p><span><button id="descartar" type="button">Descartar</button> <button id="guardar" class="fuerte" type="button">Guardar cambios</button></span></div></div>
 <script>
@@ -100,8 +103,12 @@ function crear(tag, props = {}, ...hijos) { const e = Object.assign(document.cre
 function marcar(texto = 'Tienes cambios sin guardar') { cambios = true; $('barra').hidden = false; $('aviso').textContent = texto; }
 
 function rellenar(a) {
-  for (const k of ['nombre', 'lema', 'cunaCada']) $(k).value = a[k];
+  for (const k of ['nombre', 'lema', 'cunaCada', 'avisos']) $(k).value = a[k];
   cambios = false; $('barra').hidden = true;
+}
+function pintarClima() {
+  const c = datos.clima;
+  if (!$('decirHora').disabled) $('climaPanel').textContent = c ? `Ahora en ${c.lugar}: ${c.temp} grados, ${c.cielo.toLowerCase()}. Datos de Open-Meteo.` : 'Sin datos del clima por ahora: la radio dirá solo la hora.';
 }
 function pintarAudios() {
   for (const b of $('carpetas').children) { b.setAttribute('aria-pressed', b.dataset.c === carpeta); b.textContent = `${CARPETAS[b.dataset.c][0]} (${datos.audios[b.dataset.c].length})`; }
@@ -132,6 +139,7 @@ async function subir(archivos) {
 let firmaApp = '';
 function pintarApp() {
   const { app, ajustes } = datos;
+  pintarClima();
   $('estadoApp').textContent = app.alAire ? 'Tu app está al aire.' : app.conectada ? 'App conectada, esperando su audio.' : app.aviso || 'Ninguna app transmitiendo ahora.';
   $('estadoApp').className = 'ayuda' + (!app.conectada && app.aviso ? ' mal' : '');
   $('saltar').hidden = app.alAire;
@@ -162,20 +170,25 @@ for (const t of ['dragover', 'drop']) addEventListener(t, (e) => e.preventDefaul
 $('zona').ondragover = () => $('zona').classList.add('encima');
 $('zona').ondragleave = () => $('zona').classList.remove('encima');
 $('zona').ondrop = (e) => { $('zona').classList.remove('encima'); if (e.dataTransfer.files.length) subir(e.dataTransfer.files); };
-for (const k of ['nombre', 'lema', 'cunaCada']) $(k).oninput = () => marcar();
+for (const k of ['nombre', 'lema', 'cunaCada', 'avisos']) $(k).oninput = () => marcar();
 $('descartar').onclick = () => rellenar(datos.ajustes);
 $('guardar').onclick = async () => {
   $('guardar').disabled = true;
   try {
     const cada = $('cunaCada').value;
     const r = await pedir('POST', '/api/ajustes', JSON.stringify({
-      nombre: $('nombre').value, lema: $('lema').value, cunaCada: cada === '' ? 0 : Number(cada),
+      nombre: $('nombre').value, lema: $('lema').value, cunaCada: cada === '' ? 0 : Number(cada), avisos: Number($('avisos').value),
     }));
     datos.ajustes = r.ajustes; rellenar(r.ajustes); cargar().catch(() => {});
   } catch (e) { marcar(e.message); }
   $('guardar').disabled = false;
 };
 $('saltar').onclick = async () => { $('saltar').disabled = true; try { await pedir('POST', '/api/saltar'); await new Promise((r) => setTimeout(r, 700)); await cargar(); } catch (e) { alert(e.message); } $('saltar').disabled = false; };
+$('decirHora').onclick = async () => {
+  $('decirHora').disabled = true;
+  try { await pedir('POST', '/api/aviso'); $('climaPanel').textContent = 'Sale al aire en unos segundos. Como es una prueba, dice la última hora o media hora cumplida.'; } catch (e) { $('climaPanel').textContent = e.message; }
+  setTimeout(() => { $('decirHora').disabled = false; pintarClima(); }, 15000);
+};
 $('nuevaClave').onclick = async () => {
   if (!confirm('¿Cambiar la contraseña? La app que esté transmitiendo se desconectará y tendrás que escribir la nueva en ella.')) return;
   try { await pedir('POST', '/api/clave'); await cargar(); } catch (e) { alert(e.message); }
