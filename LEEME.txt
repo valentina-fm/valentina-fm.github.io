@@ -1,27 +1,22 @@
 ﻿VALENTINA FM - GUÍA RÁPIDA PARA WINDOWS 10
 
-INSTALAR (una sola vez)
-1. Copia la carpeta "radio" al PC, por ejemplo en C:\radio
-   Si viene en un ZIP, primero clic derecho > Extraer todo.
-2. Haz doble clic en "Instalar en Windows.bat".
-   Si Windows muestra un aviso azul: Más información > Ejecutar de todas formas.
-3. Responde S a las preguntas: encenderse sola, no suspender el PC y conectarla
-   a internet. Queda un ícono "Valentina FM" en el escritorio.
-
-USARLA
-Doble clic en el ícono "Valentina FM". Se abre VLC con las canciones de la
-carpeta Música de Windows y lo que suena en VLC sale al aire. Para poner otra
-canción, arrástrala a VLC. Al cerrar VLC la radio queda en silencio.
+LO FÁCIL: LA APP
+Copia la carpeta "Valentina FM" al PC y abre "Valentina FM" (ícono verde).
+La primera vez pulsa Sí: deja el ícono en el escritorio y se enciende sola con
+Windows. Desde entonces, al abrirla suena la música de la carpeta Música y sale
+al aire. Para poner otra canción, arrástrala a VLC. Al cerrar VLC la radio queda
+en silencio; para volver, abre otra vez la app.
 Si el Firewall de Windows pregunta por Node.js, permite las redes privadas.
+
+SIN LA APP (OPCIONAL)
+"Instalar en Windows.bat" hace lo mismo paso a paso, y "Encender radio.bat" abre
+solo el panel, donde también puedes subir canciones.
 
 HORA Y CLIMA
 Cada media hora la radio baja la música y dice la hora, la temperatura y el clima
 de Catavi, Potosí. Lo hace sola mientras haya música sonando; en el PC no se oye,
 solo en la radio. En el panel, en Datos de la radio, se cambia a cada hora o nunca.
 Los datos son de Open-Meteo (gratis para uso no comercial). Sin internet dice la hora.
-
-SIN VLC (OPCIONAL)
-"Encender radio.bat" abre el panel, donde también puedes subir canciones.
 
 DIRECCIONES EN ESE PC
 Escuchar:  http://localhost:8000

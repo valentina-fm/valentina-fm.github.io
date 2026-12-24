@@ -11,6 +11,7 @@ if "%~1"=="app" set "OPCION=--app"
 node servidor.js %OPCION%
 if errorlevel 9009 goto falta
 if errorlevel 5 if not errorlevel 6 exit
+if errorlevel 4 if not errorlevel 5 exit
 if errorlevel 3 if not errorlevel 4 goto revisar
 echo.
 echo La radio se detuvo. Se enciende otra vez en 5 segundos...

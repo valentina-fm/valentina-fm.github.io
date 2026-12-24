@@ -81,6 +81,10 @@ input, select { font:inherit; color:inherit; padding:.55rem .7rem; border:2px so
   </div>
   <button id="decirHora" type="button" style="margin-top:1rem">Probar el aviso</button>
   <p class="ayuda" id="climaPanel" role="status"></p>
+
+  <h2>Apagar</h2>
+  <p class="ayuda">Apaga la radio por completo. Para volver, abre otra vez la app Valentina FM.</p>
+  <button id="apagar" type="button">Apagar la radio</button>
 </div>
 <div id="barra" hidden><div class="ancho"><p id="aviso" role="status"></p><span><button id="descartar" type="button">Descartar</button> <button id="guardar" class="fuerte" type="button">Guardar cambios</button></span></div></div>
 <script>
@@ -188,6 +192,10 @@ $('decirHora').onclick = async () => {
   $('decirHora').disabled = true;
   try { await pedir('POST', '/api/aviso'); $('climaPanel').textContent = 'Sale al aire en unos segundos. Como es una prueba, dice la última hora o media hora cumplida.'; } catch (e) { $('climaPanel').textContent = e.message; }
   setTimeout(() => { $('decirHora').disabled = false; pintarClima(); }, 15000);
+};
+$('apagar').onclick = async () => {
+  if (!confirm('¿Apagar la radio? Quienes la escuchan dejarán de oírla.')) return;
+  try { await pedir('POST', '/api/apagar'); $('apagar').disabled = true; $('apagar').textContent = 'Radio apagada'; } catch (e) { alert(e.message); }
 };
 $('nuevaClave').onclick = async () => {
   if (!confirm('¿Cambiar la contraseña? La app que esté transmitiendo se desconectará y tendrás que escribir la nueva en ella.')) return;

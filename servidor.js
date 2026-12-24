@@ -729,6 +729,7 @@ async function atenderPanel(req, res) {
       decirHoraYClima(); return json(res, 200, {});
     }
     if (orden === 'POST /api/vlc') { req.resume(); abrirVlc(); return json(res, 200, {}); }
+    if (orden === 'POST /api/apagar') { req.resume(); json(res, 200, {}); log('Apagada desde el panel.'); setTimeout(apagar, 300, 4); return; }
     if (orden === 'POST /api/clave') { // también saca a quien esté transmitiendo con la anterior
       req.resume(); const nuevos = { ...ajustes, clave: crearClave() };
       guardarAjustes(nuevos); ajustes = nuevos; avisoApp = ''; cerrarDirecto();
@@ -780,6 +781,10 @@ function abrirVlc() {
     `--sout=#duplicate{dst=display,dst="transcode{vcodec=none,acodec=mp3,ab=192,channels=2,samplerate=44100}:gather:std{access=shout{mp3},mux=raw,dst=source:${ajustes.clave}@127.0.0.1:${PUERTO_APP}/envivo}"}`,
     '--extraintf=http', '--http-host=127.0.0.1', `--http-port=${PUERTO_APP + 1}`, `--http-password=${claveVlc}`,
     ...(process.env.VLC_EXTRA || '').split(' ').filter(Boolean), ...(tieneMusica(musica) ? [musica] : [])];
+  if (!tieneMusica(musica)) { // sin canciones no hay nada que emitir: se muestra la carpeta donde van
+    log('La carpeta de música está vacía:', musica);
+    if (WINDOWS) spawn('explorer.exe', [musica], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+  }
   const p = spawn(programa, args, { stdio: 'ignore', detached: !WINDOWS });
   vlc = p;
   const abierto = Date.now();
@@ -823,7 +828,7 @@ function abrirPanel() {
   spawn(prog, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 }
 
-// Código de salida 3: hay que corregir algo, no sirve de nada reintentar.
+// Código de salida 3: hay que corregir algo, no sirve de nada reintentar. 4: la apagaron desde el panel.
 function escuchar(servidor, puerto, host) {
   return new Promise((ok) => {
     servidor.on('error', (e) => {
