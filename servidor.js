@@ -332,8 +332,8 @@ function abrirDirecto(sock, cab, primero) {
     '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'],
   { stdio: ['pipe', 'pipe', 'ignore'], ...PROCESO });
   const nombre = limpio(cab['ice-name'] || cab['icy-name'] || '');
-  const d = { p, sock, cola: [], bytes: 0, total: 0, fin: false, alAire: false, vacioDesde: 0, ultimoDato: Date.now(), ultimaRed: Date.now(),
-    info: { carpeta: 'directo', titulo: /^(no name|unnamed.*|)$/i.test(nombre) ? 'En vivo' : nombre, artista: '' } };
+  const d = { p, sock, cola: [], bytes: 0, total: 0, fin: false, alAire: false, vacioDesde: 0, local: /^(::1|(::ffff:)?127\.)/.test(sock.remoteAddress || ''), ultimoDato: Date.now(), ultimaRed: Date.now(),
+    info: { carpeta: 'directo', titulo: /^(no name|unnamed.*|vlc media player.*|)$/i.test(nombre) ? 'En vivo' : nombre, artista: '' } };
   directo = d; avisoApp = '';
   log('Una app se conectó para transmitir desde', sock.remoteAddress);
   const abrir = /chunked/i.test(cab['transfer-encoding'] || '') ? quitarTrozos() : (b) => b;
@@ -369,7 +369,7 @@ function cerrarDirecto() {
 function audioDeApp(n) {
   const d = directo;
   if (!d) return null;
-  if (!d.fin && !d.p.stdout.isPaused() && !d.sock.isPaused() && Date.now() - d.ultimaRed > 15000) d.sock.destroy(); // la app se fue sin avisar
+  if (!d.local && !d.fin && !d.p.stdout.isPaused() && !d.sock.isPaused() && Date.now() - d.ultimaRed > 15000) d.sock.destroy(); // la app se fue sin avisar
   if (!d.alAire) {
     if (d.fin && (d.salio || !d.bytes)) { cerrarDirecto(); return null; } // un resto suelto no interrumpe la canción
     if (d.bytes < BYTES_SEG * 2 && !d.fin) return null; // junta 2 s antes de salir, para aguantar tirones de la red
@@ -625,9 +625,11 @@ async function atenderPanel(req, res) {
       guardarAjustes(nuevos); ajustes = nuevos; descartarPreparada();
       return json(res, 200, { ajustes });
     }
+    if (orden === 'POST /api/vlc') { req.resume(); abrirVlc(); return json(res, 200, {}); }
     if (orden === 'POST /api/clave') { // también saca a quien esté transmitiendo con la anterior
       req.resume(); const nuevos = { ...ajustes, clave: crearClave() };
       guardarAjustes(nuevos); ajustes = nuevos; avisoApp = ''; cerrarDirecto();
+      if (vlc) { const v = vlc; vlc = null; v.kill(); setTimeout(abrirVlc, 1500); }
       return json(res, 200, { ajustes });
     }
     if (orden === 'POST /api/saltar') { req.resume(); cerrarPista(); reintentarEn = 0; return json(res, 200, {}); }
@@ -643,9 +645,70 @@ function apagar(codigo = 0) {
   apagando = true;
   deco?.p.kill('SIGKILL');
   directo?.p.kill('SIGKILL');
+  vlc?.kill();
   preparada?.p.kill('SIGKILL');
   codificador?.kill('SIGKILL');
   process.exit(codigo);
+}
+
+// Con --app la radio abre VLC ya conectado: lo que suene en VLC sale al aire, sin configurar nada.
+const CON_APP = process.argv.includes('--app');
+let vlc = null;
+let claveVlc = '';
+function buscarVlc() {
+  if (!WINDOWS) return 'vlc';
+  return [path.join(__dirname, 'programas', 'vlc', 'vlc.exe'), ...[process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean).map((d) => path.join(d, 'VideoLAN', 'VLC', 'vlc.exe'))]
+    .find((r) => fs.existsSync(r));
+}
+function tieneMusica(dir, nivel = 3) {
+  try {
+    const hijos = fs.readdirSync(dir, { withFileTypes: true });
+    return hijos.some((h) => h.isFile() && [...EXTENSIONES, '.wma'].includes(path.extname(h.name).toLowerCase()))
+      || (nivel > 0 && hijos.some((h) => h.isDirectory() && !h.name.startsWith('.') && tieneMusica(path.join(dir, h.name), nivel - 1)));
+  } catch { return false; }
+}
+function abrirVlc() {
+  if (vlc || apagando) return;
+  const programa = buscarVlc();
+  if (!programa) { avisoApp = 'Falta VLC en este PC.'; log('No encuentro VLC.'); return; }
+  claveVlc = crypto.randomBytes(12).toString('hex');
+  const musica = process.env.RADIO_MUSICA || path.join(os.homedir(), WINDOWS ? 'Music' : 'Música');
+  const args = ['--no-one-instance', '--no-qt-privacy-ask', ...(WINDOWS ? ['--no-qt-updates-notif'] : []), '--no-video', '--loop', '--random', '--sout-keep',
+    `--sout=#duplicate{dst=display,dst="transcode{vcodec=none,acodec=mp3,ab=192,channels=2,samplerate=44100}:gather:std{access=shout{mp3},mux=raw,dst=source:${ajustes.clave}@127.0.0.1:${PUERTO_APP}/envivo}"}`,
+    '--extraintf=http', '--http-host=127.0.0.1', `--http-port=${PUERTO_APP + 1}`, `--http-password=${claveVlc}`,
+    ...(process.env.VLC_EXTRA || '').split(' ').filter(Boolean), ...(tieneMusica(musica) ? [musica] : [])];
+  const p = spawn(programa, args, { stdio: 'ignore', detached: !WINDOWS });
+  vlc = p;
+  const abierto = Date.now();
+  p.on('error', (e) => { log('VLC:', e.message); if (vlc === p) vlc = null; });
+  p.on('exit', (codigo) => {
+    if (vlc !== p) return;
+    vlc = null;
+    if (apagando || !codigo) return; // lo cerró la persona: la radio queda en silencio hasta que lo abra otra vez
+    log('VLC se cerró de golpe; lo abro otra vez.');
+    setTimeout(abrirVlc, Date.now() - abierto > 60000 ? 2000 : 15000);
+  });
+}
+// VLC no manda los títulos con el audio, así que se los pregunto para mostrarlos en la página.
+function leerTitulo() {
+  if (!vlc || !directo) return;
+  const pet = http.get({ host: '127.0.0.1', port: PUERTO_APP + 1, path: '/requests/status.json', auth: ':' + claveVlc, timeout: 2000 }, (res) => {
+    const partes = [];
+    res.on('data', (b) => partes.push(b)); res.on('error', () => {});
+    res.on('end', () => {
+      try {
+        const m = JSON.parse(Buffer.concat(partes).toString('utf8')).information.category.meta;
+        const titulo = limpio(m.title || tituloDeArchivo(m.filename || ''));
+        if (directo && titulo) { directo.info.titulo = titulo; directo.info.artista = m.title ? limpio(m.artist || '') : ''; }
+      } catch {} // sin título no pasa nada
+    });
+  });
+  pet.on('timeout', () => pet.destroy()); pet.on('error', () => {});
+}
+// Segundo doble clic en el ícono: la radio ya está encendida, así que solo le pide que muestre VLC.
+function pedirVlc() {
+  const pet = http.request({ host: '127.0.0.1', port: PUERTO_PANEL, path: '/api/vlc', method: 'POST', headers: { 'X-Radio': 'panel', Host: `localhost:${PUERTO_PANEL}` }, timeout: 3000 }, (res) => { res.resume(); process.exit(res.statusCode === 200 ? 5 : 3); });
+  pet.on('timeout', () => pet.destroy()); pet.on('error', () => process.exit(3)); pet.end();
 }
 
 // Con --abrir se muestra el panel en el navegador (lo usa el encendido con doble clic).
@@ -660,6 +723,7 @@ function abrirPanel() {
 function escuchar(servidor, puerto, host) {
   return new Promise((ok) => {
     servidor.on('error', (e) => {
+      if (e.code === 'EADDRINUSE' && CON_APP) return pedirVlc();
       console.error(e.code === 'EADDRINUSE'
         ? `La radio ya está encendida, u otro programa usa el puerto ${puerto}. Prueba http://localhost:${PUERTO}`
         : `No se pudo abrir el puerto ${puerto}: ${e.message}`);
@@ -703,6 +767,7 @@ async function principal() {
   arrancarCodificador();
   origen = process.hrtime.bigint();
   setInterval(latido, 100);
+  if (CON_APP) { setTimeout(abrirVlc, 500); setInterval(leerTitulo, 3000); }
   abrirPanel();
   console.log(`\n  ${ajustes.nombre} está al aire\n\n  Escuchar:  http://localhost:${PUERTO}\n  Panel:     http://localhost:${PUERTO_PANEL}\n\n  Para apagarla ${WINDOWS ? 'cierra esta ventana' : 'pulsa Ctrl+C'}\n`);
 }

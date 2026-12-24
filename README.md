@@ -4,7 +4,7 @@ Radio en directo por internet, las 24 horas. Funciona con Node.js y ffmpeg, sin 
 
 ## Encenderla
 
-- **Windows 10 u 11:** doble clic en `Instalar en Windows.bat` y después en `Encender radio.bat`. La guía completa está en [LEEME.txt](LEEME.txt).
+- **Windows 10 u 11:** doble clic en `Instalar en Windows.bat` y después en el ícono `Valentina FM` del escritorio. Se abre VLC y lo que suene en él sale al aire. La guía completa está en [LEEME.txt](LEEME.txt).
 - **Linux:** instala Node.js 18 o posterior y ffmpeg, y ejecuta `./encender.sh`.
 
 | Dirección | Para qué |

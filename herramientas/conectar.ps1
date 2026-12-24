@@ -10,9 +10,16 @@ function Leer-Estado { try { (& $ts status --json 2>$null | Out-String) | Conver
 
 Write-Host ''
 $ts = Buscar-Tailscale
+$msi = Get-ChildItem -Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'programas') -Filter 'tailscale-setup-*.msi' -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $ts -and $msi) {
+    Write-Host 'Instalando Tailscale. Si Windows pide permiso, pulsa Sí.'
+    Start-Process msiexec.exe -ArgumentList '/i', "`"$($msi.FullName)`"", '/passive', '/norestart' -Verb RunAs -Wait
+    Start-Sleep -Seconds 5
+    $ts = Buscar-Tailscale
+}
 if (-not $ts) {
-    Write-Host 'Falta Tailscale. Instálalo desde la carpeta "Programas" del paquete' -ForegroundColor Yellow
-    Write-Host 'o desde https://tailscale.com/download y abre esto otra vez.' -ForegroundColor Yellow
+    Write-Host 'Falta Tailscale. Instálalo desde https://tailscale.com/download' -ForegroundColor Yellow
+    Write-Host 'y abre esto otra vez.' -ForegroundColor Yellow
     exit 1
 }
 

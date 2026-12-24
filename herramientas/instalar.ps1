@@ -16,6 +16,16 @@ function Tiene-Ffmpeg {
     if (-not $lugares) { return $false }
     [bool](Get-ChildItem -Path $lugares -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
 }
+function Tiene-Vlc { [bool](@("$raiz\programas\vlc\vlc.exe", "$env:ProgramFiles\VideoLAN\VLC\vlc.exe", "${env:ProgramFiles(x86)}\VideoLAN\VLC\vlc.exe") | Where-Object { Test-Path $_ }) }
+function Crear-Acceso($carpeta) {
+    $a = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath($carpeta)) 'Valentina FM.lnk'))
+    $a.TargetPath = Join-Path $raiz 'Encender radio.bat'
+    $a.Arguments = 'app'
+    $a.WorkingDirectory = $raiz
+    $a.IconLocation = Join-Path $raiz 'herramientas\valentina.ico'
+    $a.WindowStyle = 7
+    $a.Save()
+}
 function Preguntar($texto) { (Read-Host "$texto (S/N)") -match '^\s*[sSyY]' }
 
 Write-Host ''
@@ -33,6 +43,11 @@ elseif ($winget) {
     Write-Host 'Instalando ffmpeg...'
     winget install --id Gyan.FFmpeg -e --source winget --accept-source-agreements --accept-package-agreements
 }
+if (Tiene-Vlc) { Write-Host 'VLC: ya está instalado.' }
+elseif ($winget) {
+    Write-Host 'Instalando VLC...'
+    winget install --id VideoLAN.VLC -e --source winget --accept-source-agreements --accept-package-agreements
+}
 Actualizar-Path
 
 $falta = $false
@@ -49,6 +64,12 @@ if (-not (Tiene-Ffmpeg)) {
     Write-Host "  $raiz\ffmpeg"
     Start-Process 'https://www.gyan.dev/ffmpeg/builds/'
 }
+if (-not (Tiene-Vlc)) {
+    $falta = $true
+    Write-Host ''
+    Write-Host 'Falta VLC. Abro su página: descárgalo e instálalo.' -ForegroundColor Yellow
+    Start-Process 'https://www.videolan.org/vlc/'
+}
 if ($falta) {
     Write-Host ''
     Write-Host 'Cuando termines, abre otra vez "Instalar en Windows.bat".'
@@ -56,15 +77,12 @@ if ($falta) {
 }
 
 Write-Host ''
+Crear-Acceso 'Desktop'
+Write-Host 'Listo el ícono "Valentina FM" en el escritorio. Si mueves esta carpeta, abre otra vez este instalador.'
+Write-Host ''
 if (Preguntar '¿Quieres que la radio se encienda sola al iniciar sesión en Windows?') {
-    $acceso = Join-Path ([Environment]::GetFolderPath('Startup')) 'Radio.lnk'
-    $a = (New-Object -ComObject WScript.Shell).CreateShortcut($acceso)
-    $a.TargetPath = Join-Path $raiz 'Encender radio.bat'
-    $a.Arguments = 'inicio'
-    $a.WorkingDirectory = $raiz
-    $a.WindowStyle = 7
-    $a.Save()
-    Write-Host 'Hecho. Si mueves la carpeta de la radio, vuelve a abrir este instalador.'
+    Crear-Acceso 'Startup'
+    Write-Host 'Hecho.'
 }
 if (Preguntar '¿Quieres que este PC no se suspenda mientras esté enchufado?') {
     powercfg /change standby-timeout-ac 0
@@ -73,4 +91,8 @@ if (Preguntar '¿Quieres que este PC no se suspenda mientras esté enchufado?') 
     else { Write-Host 'No se pudo cambiar. Hazlo en Configuración > Sistema > Inicio/apagado y suspensión.' -ForegroundColor Yellow }
 }
 Write-Host ''
-Write-Host 'Todo listo. Haz doble clic en "Encender radio.bat".' -ForegroundColor Green
+if (Preguntar '¿Quieres conectarla ahora a internet para que la escuche todo el mundo?') {
+    & "$PSScriptRoot\conectar.ps1"
+    Write-Host ''
+}
+Write-Host 'Todo listo. Haz doble clic en el ícono "Valentina FM" del escritorio.' -ForegroundColor Green

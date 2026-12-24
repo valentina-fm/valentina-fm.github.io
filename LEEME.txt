@@ -5,12 +5,17 @@ INSTALAR (una sola vez)
    Si viene en un ZIP, primero clic derecho > Extraer todo.
 2. Haz doble clic en "Instalar en Windows.bat".
    Si Windows muestra un aviso azul: Más información > Ejecutar de todas formas.
-3. Responde S a las dos preguntas: encenderse sola y no suspender el PC.
+3. Responde S a las preguntas: encenderse sola, no suspender el PC y conectarla
+   a internet. Queda un ícono "Valentina FM" en el escritorio.
 
-ENCENDER
-Haz doble clic en "Encender radio.bat". Se abre el panel en el navegador.
+USARLA
+Doble clic en el ícono "Valentina FM". Se abre VLC con las canciones de la
+carpeta Música de Windows y lo que suena en VLC sale al aire. Para poner otra
+canción, arrástrala a VLC. Al cerrar VLC la radio queda en silencio.
 Si el Firewall de Windows pregunta por Node.js, permite las redes privadas.
-Deja abierta la ventana negra: si la cierras, la radio se apaga.
+
+SIN VLC (OPCIONAL)
+"Encender radio.bat" abre el panel, donde también puedes subir canciones.
 
 DIRECCIONES EN ESE PC
 Escuchar:  http://localhost:8000
