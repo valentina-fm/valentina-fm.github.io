@@ -3,6 +3,7 @@ $raiz = Split-Path -Parent $PSScriptRoot
 
 function Actualizar-Path {
     $env:Path = @(
+        "$raiz\programas", # el paquete completo ya trae Node.js aquí
         [Environment]::GetEnvironmentVariable('Path', 'Machine'),
         [Environment]::GetEnvironmentVariable('Path', 'User'),
         "$env:ProgramFiles\nodejs"

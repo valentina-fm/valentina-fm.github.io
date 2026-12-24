@@ -26,6 +26,8 @@ GitHub aloja la página, pero la señal sale siempre del PC de la radio.
 1. En el repositorio: Settings > Pages > Deploy from a branch, rama principal y carpeta `/docs`.
 2. Escribe en `docs/config.js` la dirección **https** pública de la señal.
 
+En Windows, `Conectar a internet.bat` da una dirección https fija y gratuita con Tailscale Funnel.
+
 Sin esa dirección, la página mostrará "Fuera del aire". Expón solo el puerto 8000, nunca el 8001 ni el 8002.
 
 ## Carpetas

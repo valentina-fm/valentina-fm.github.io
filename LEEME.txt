@@ -16,6 +16,11 @@ DIRECCIONES EN ESE PC
 Escuchar:  http://localhost:8000
 Panel:     http://localhost:8001   (solo se abre desde ese mismo PC)
 
+QUE TE ESCUCHEN DESDE INTERNET
+1. Instala Tailscale (gratis para uso personal): https://tailscale.com/download
+2. Con la radio encendida, abre "Conectar a internet.bat" y sigue los pasos.
+3. La dirección https que aparece se escribe una vez en docs\config.js de GitHub.
+
 PONER MÚSICA
 En el panel arrastra tus canciones a Música. Suenan desde ese momento, seguidas
 y a cualquier hora. En Cuñas van los avisos cortos que suenan entre canciones.

@@ -1,7 +1,7 @@
 @echo off
 title Radio - si cierras esta ventana, la radio se apaga
 cd /d "%~dp0"
-set "PATH=%PATH%;%ProgramFiles%\nodejs"
+set "PATH=%~dp0programas;%PATH%;%ProgramFiles%\nodejs"
 where node >nul 2>nul
 if errorlevel 1 goto falta
 set "OPCION=--abrir"
