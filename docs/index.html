@@ -9,15 +9,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Valentina FM">
 <meta property="og:description" content="Música y compañía a toda hora, en directo.">
-<meta property="og:image" content="https://valentina-fm.github.io/medios/compartir.jpg">
+<meta property="og:image" itemprop="image" content="https://valentina-fm.github.io/medios/valentina-fm-en-vivo.jpg">
+<meta property="og:image:secure_url" content="https://valentina-fm.github.io/medios/valentina-fm-en-vivo.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Estudio de Valentina FM con micrófonos y el dial encendido">
 <meta property="og:site_name" content="Valentina FM">
 <meta property="og:locale" content="es_BO">
-<meta property="og:url" content="https://valentina-fm.github.io/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://valentina-fm.github.io/medios/valentina-fm-en-vivo.jpg">
 <link rel="icon" href="icono.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -381,7 +382,7 @@ async function actualizar() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
 $('compartir').onclick = async () => {
-  const datos = { title: document.title, url: location.href.split('#')[0] };
+  const datos = { title: document.title, url: location.hostname.endsWith('.github.io') ? location.origin + '/en-vivo/' : location.href.split('#')[0] };
   try {
     if (navigator.share) return await navigator.share(datos);
     await navigator.clipboard.writeText(datos.url); $('compartir').textContent = 'Enlace copiado';
